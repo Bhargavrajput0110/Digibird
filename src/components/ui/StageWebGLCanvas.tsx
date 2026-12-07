@@ -562,16 +562,25 @@ export default function StageWebGLCanvas({
       className="relative h-full w-full overflow-hidden bg-[#262625]"
     >
       {videoSrc ? (
-        <video
-          src={videoSrc}
-          poster={imageSrc}
-          crossOrigin="anonymous"
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="h-full w-full object-cover"
-        />
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#181817] px-4 pt-[76px] pb-[155px] sm:pb-[165px] lg:px-10 lg:pt-[86px] lg:pb-[74px]">
+          <img
+            src={imageSrc}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
+          />
+          <video
+            key={videoSrc}
+            src={videoSrc}
+            poster={imageSrc}
+            crossOrigin="anonymous"
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="relative z-10 h-full w-auto max-w-full rounded-[14px] object-contain shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88)] ring-1 ring-[#F4EFE9]/15"
+          />
+        </div>
       ) : (
         <>
           <img
