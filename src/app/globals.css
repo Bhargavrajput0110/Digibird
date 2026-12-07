@@ -1,0 +1,403 @@
+@import "tailwindcss";
+
+:root {
+  /* Strict Two-Colour + Tonal Palette (No Greys, No Extra Colours) */
+  --color-cream: #F4EFE9;
+  --color-charcoal: #464645;
+  --color-sand: #E9E2D9;
+  --color-ink: #1F1F1F;
+  --color-charcoal-raised: #3A3A39;
+
+  /* Transparency System on Cream */
+  --charcoal-85: rgba(70, 70, 69, 0.85);
+  --charcoal-75: rgba(70, 70, 69, 0.75);
+  --charcoal-35: rgba(70, 70, 69, 0.35);
+  --charcoal-30: rgba(70, 70, 69, 0.30);
+  --charcoal-20: rgba(70, 70, 69, 0.20);
+  --charcoal-15: rgba(70, 70, 69, 0.15);
+
+  /* Transparency System on Charcoal */
+  --cream-85: rgba(244, 239, 233, 0.85);
+  --cream-75: rgba(244, 239, 233, 0.75);
+  --cream-40: rgba(244, 239, 233, 0.40);
+  --cream-20: rgba(244, 239, 233, 0.20);
+  --cream-12: rgba(244, 239, 233, 0.12);
+
+  /* Sticky Header */
+  --header-bg: rgba(244, 239, 233, 0.92);
+
+  /* Font Stacks */
+  --font-display: "Helvetica Neue", var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --font-mono-label: var(--font-chivo-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Easing */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-charcoal);
+    font-family: var(--font-display);
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-charcoal);
+    font-family: var(--font-display);
+    font-weight: 500;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-charcoal);
+    color: var(--color-cream);
+  }
+}
+
+/* Container matching 1320px max content width + 32px desktop / 20px mobile padding */
+.container-digibird {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 768px) {
+  .container-digibird {
+    max-width: 1384px;
+    padding-inline: 32px;
+  }
+}
+
+/* Section spacing: balanced so single sections fit comfortably inside desktop/laptop viewports */
+.section-space {
+  padding-block: 60px;
+}
+
+@media (min-width: 768px) {
+  .section-space {
+    padding-block: 84px;
+  }
+}
+
+/* Fluid Typography Scale from Digibird.in Font & Colour Guide */
+.type-hero {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.25rem, 1.98rem + 4.95vw, 6.5rem);
+  /* 52px -> 104px */
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.type-section {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3rem, 1.56rem + 5.33vw, 6.5rem);
+  /* 48px -> 104px */
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.type-contact {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 1.72rem + 4.19vw, 5.5rem);
+  /* 44px -> 88px */
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.type-stat {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 5rem;
+  /* 80px desktop & mobile */
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-carousel-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.5rem, 1.57rem + 3.81vw, 5rem);
+  /* 40px -> 80px */
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+}
+
+.type-field-row {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.125rem, 1.33rem + 3.24vw, 4.25rem);
+  /* 34px -> 68px */
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.type-principles {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 1.60rem + 2.67vw, 4rem);
+  /* 36px -> 64px */
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+}
+
+.type-statement {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.38rem + 1.52vw, 2.75rem);
+  /* 28px -> 44px */
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.type-quote {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.625rem, 1.30rem + 1.33vw, 2.5rem);
+  /* 26px -> 40px */
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.type-service {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.75rem;
+  /* 28px */
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.type-card-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.375rem;
+  /* 22px */
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.type-wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.3125rem, 1.25rem + 0.25vw, 1.5rem);
+  /* 21px -> 24px */
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+}
+
+.type-lead {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.0625rem, 1.04rem + 0.095vw, 1.125rem);
+  /* 17px -> 18px */
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+.type-body {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1rem, 0.98rem + 0.095vw, 1.0625rem);
+  /* 16px -> 17px */
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.type-nav {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(0.9375rem, 0.91rem + 0.1vw, 1rem);
+  /* 15px -> 16px */
+  line-height: 1.0;
+  letter-spacing: 0;
+}
+
+.type-section-label {
+  font-family: var(--font-mono-label);
+  font-weight: 500;
+  font-size: 0.875rem;
+  /* 14px */
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.type-mono-small {
+  font-family: var(--font-mono-label);
+  font-weight: 500;
+  font-size: clamp(0.75rem, 0.72rem + 0.095vw, 0.8125rem);
+  /* 12px -> 13px */
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.type-mono-caption {
+  font-family: var(--font-mono-label);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  /* 13px */
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Continuous 30s left/right marquees with pause on hover */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-scroll-reverse {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll-reverse 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .marquee-track,
+.marquee-container:hover .marquee-track-reverse {
+  animation-play-state: paused;
+}
+
+/* Subtle monochrome cinema grain overlay on charcoal sections */
+.charcoal-grain {
+  background-image: radial-gradient(rgba(244, 239, 233, 0.045) 0.75px, transparent 0.75px);
+  background-size: 24px 24px;
+}
+
+/* Link hover treatments preserving exact cream/ink & charcoal specs */
+.link-cream {
+  color: var(--color-charcoal);
+  transition: color 0.25s var(--ease-editorial), opacity 0.25s var(--ease-editorial);
+}
+
+.link-cream:hover {
+  color: var(--color-ink);
+}
+
+.link-charcoal {
+  color: var(--color-cream);
+  transition: opacity 0.25s var(--ease-editorial);
+}
+
+.link-charcoal:hover {
+  opacity: 0.75;
+}
+
+/* Subtle architectural image zoom inside Sand frames */
+@keyframes slow-ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: scale(1.045) translate3d(-0.5%, -0.5%, 0);
+  }
+
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.loop-clip-motion {
+  animation: slow-ken-burns 14s ease-in-out infinite;
+}
+
+/* Smooth slow wide cinema pan/zoom for synchronized background projection */
+@keyframes cinema-backdrop-drift {
+  0% {
+    transform: scale(1.08) translate3d(-1.2%, -0.8%, 0);
+  }
+
+  50% {
+    transform: scale(1.16) translate3d(1%, 0.6%, 0);
+  }
+
+  100% {
+    transform: scale(1.1) translate3d(-0.6%, 1%, 0);
+  }
+}
+
+.cinema-backdrop-motion {
+  animation: cinema-backdrop-drift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Accessibility: honor reduced motion strictly per spec */
+@media (prefers-reduced-motion: reduce) {
+
+  .marquee-track,
+  .marquee-track-reverse {
+    animation: none !important;
+  }
+
+  .loop-clip-motion,
+  .cinema-backdrop-motion {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Custom focus visibility */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Bespoke Digibird Flight Trail cursor hides native pointer on fine-pointer desktops */
+@media (hover: hover) and (pointer: fine) {
+  html.digibird-cursor-active,
+  html.digibird-cursor-active * {
+    cursor: none !important;
+  }
+
+  html.digibird-cursor-active input,
+  html.digibird-cursor-active textarea,
+  html.digibird-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  html.digibird-cursor-active select,
+  html.digibird-cursor-active video[controls] {
+    cursor: auto !important;
+  }
+}
