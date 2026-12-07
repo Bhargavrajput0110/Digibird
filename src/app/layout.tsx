@@ -21,6 +21,7 @@ const chivoMono = Chivo_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://digibird.in"),
   title: "digibird.in — Social Media, Shoots & Design Agency",
   description:
     "Digibird.in brings strategy, shoots and design under one roof. Eight years, 120+ brands and 3000+ reels later, we help brands take off.",
@@ -38,6 +39,13 @@ export const metadata: Metadata = {
       "Social Media, Shoots & Design Agency. Strategy, shoots and design under one roof.",
     type: "website",
     siteName: "digibird.in",
+    url: "https://digibird.in",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "digibird.in — We help brands take off.",
+    description:
+      "Social Media, Shoots & Design Agency. Strategy, shoots and design under one roof.",
   },
 };
 

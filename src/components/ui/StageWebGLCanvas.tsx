@@ -12,6 +12,7 @@ interface StageWebGLCanvasProps {
   transitionMode: StageTransitionMode;
   transitionOrigin: { x: number; y: number };
   isPlaying: boolean;
+  muted?: boolean;
   reducedMotion?: boolean;
 }
 
@@ -236,10 +237,12 @@ export default function StageWebGLCanvas({
   transitionMode,
   transitionOrigin,
   isPlaying,
+  muted = true,
   reducedMotion = false,
 }: StageWebGLCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [webglReady, setWebglReady] = useState(false);
 
   const glRef = useRef<WebGL2RenderingContext | null>(null);
@@ -266,6 +269,17 @@ export default function StageWebGLCanvas({
   });
 
   stateRef.current.playingFlag = isPlaying ? 1 : 0;
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = muted;
+    if (isPlaying) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+    }
+  }, [isPlaying, muted, videoSrc]);
 
   const uploadTexture = (src: string, onReady?: (s: string) => void) => {
     const gl = glRef.current;
@@ -562,7 +576,7 @@ export default function StageWebGLCanvas({
       className="relative h-full w-full overflow-hidden bg-[#262625]"
     >
       {videoSrc ? (
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#181817] px-4 pt-[84px] pb-[185px] sm:pb-[195px] lg:px-10 lg:pt-[96px] lg:pb-[168px]">
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#181817] px-4 pt-[84px] pb-[196px] sm:pb-[204px] lg:px-10 lg:pt-[96px] lg:pb-[192px]">
           <img
             src={imageSrc}
             alt=""
@@ -570,12 +584,14 @@ export default function StageWebGLCanvas({
             className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
           />
           <video
+            ref={videoRef}
             key={videoSrc}
             src={videoSrc}
             poster={imageSrc}
             crossOrigin="anonymous"
+            preload="auto"
             autoPlay
-            muted
+            muted={muted}
             loop
             playsInline
             className="relative z-10 h-full w-auto max-w-full rounded-[14px] object-contain shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88)] ring-1 ring-[#F4EFE9]/15"

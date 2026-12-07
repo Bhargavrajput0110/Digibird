@@ -41,6 +41,16 @@ export interface FieldItem {
   featuredProjectSlug: string;
 }
 
+export interface ReelShowcaseItem {
+  id: string;
+  client: string;
+  sector: string;
+  fieldSlug: string;
+  title: string;
+  poster: string;
+  video: string;
+}
+
 export interface ServiceItem {
   id: string;
   title: string;
@@ -334,6 +344,125 @@ export const FEATURED_PROJECTS: ProjectItem[] = RAW_FEATURED_PROJECTS.map(
       ...frame,
       image: mediaUrl(frame.image),
     })),
+  })
+);
+
+const RAW_REEL_ARCHIVE: ReelShowcaseItem[] = [
+  {
+    id: "reel-marathon",
+    client: "MG Vadodara Marathon",
+    sector: "EVENTS",
+    fieldSlug: "events",
+    title: "Kit Expo & Runner Community Highlights",
+    poster: "/posters/mg-vadodara-marathon.jpg",
+    video: "/videos/mg-vadodara-marathon.mp4",
+  },
+  {
+    id: "reel-credai",
+    client: "CREDAI Vadodara Navratri",
+    sector: "EVENTS",
+    fieldSlug: "events",
+    title: "Aerial Garba Fireworks & Night Energy",
+    poster: "/posters/credai-navratri.jpg",
+    video: "/videos/credai-navratri.mp4",
+  },
+  {
+    id: "reel-fairfield",
+    client: "Fairfield by Marriott Vadodara",
+    sector: "HOSPITALITY",
+    fieldSlug: "hospitality",
+    title: "Teal Dining & Sunday Brunch Experience",
+    poster: "/posters/fairfield-marriott.jpg",
+    video: "/videos/fairfield-marriott.mp4",
+  },
+  {
+    id: "reel-lvp",
+    client: "Laxmi Vilas Palace",
+    sector: "HOSPITALITY",
+    fieldSlug: "hospitality",
+    title: "Heritage Grounds & Celebration Films",
+    poster: "/posters/laxmi-vilas-palace.jpg",
+    video: "/videos/laxmi-vilas-palace.mp4",
+  },
+  {
+    id: "reel-bacnbasil",
+    client: "Bac'n Basil Pizza",
+    sector: "F&B",
+    fieldSlug: "f-and-b",
+    title: "Tabletop Craft & Artisan Kitchen Reel",
+    poster: "/posters/bacn-basil-pizza.jpg",
+    video: "/videos/bacn-basil-pizza.mp4",
+  },
+  {
+    id: "reel-parth",
+    client: "Parth School Junior",
+    sector: "EDUCATION",
+    fieldSlug: "education",
+    title: "Student Excursion & Campus Story Reel",
+    poster: "/posters/parth-school-junior.jpg",
+    video: "/videos/parth-school-junior.mp4",
+  },
+  {
+    id: "reel-kalaravkar",
+    client: "JP Kalaravkar",
+    sector: "ENTERTAINMENT",
+    fieldSlug: "entertainment",
+    title: "Gopal Maro — Single Launch Promo Film",
+    poster: "/posters/jp-kalaravkar.jpg",
+    video: "/videos/jp-kalaravkar.mp4",
+  },
+  {
+    id: "reel-aesthetique",
+    client: "Aesthetique",
+    sector: "HEALTHCARE",
+    fieldSlug: "healthcare",
+    title: "Specialist Clinic FAQ & Patient Education",
+    poster: "/posters/aesthetique-clinic.jpg",
+    video: "/videos/aesthetique-clinic.mp4",
+  },
+  {
+    id: "reel-stogus-founder",
+    client: "Stogus Coffee",
+    sector: "PERSONAL BRANDING",
+    fieldSlug: "personal-branding",
+    title: "Barista Extraction & Founder Craft",
+    poster: "/posters/stogus-founder.jpg",
+    video: "/videos/stogus-founder.mp4",
+  },
+  {
+    id: "reel-krishnapatel",
+    client: "Krishna Patel Interiors",
+    sector: "CONSTRUCTION & ENGINEERING",
+    fieldSlug: "construction-engineering",
+    title: "Joinery Craft & Site Execution Detail",
+    poster: "/posters/krishna-patel-interiors.jpg",
+    video: "/videos/krishna-patel-interiors.mp4",
+  },
+  {
+    id: "reel-raamah-build",
+    client: "Raamah Group",
+    sector: "CONSTRUCTION & ENGINEERING",
+    fieldSlug: "construction-engineering",
+    title: "Blueprint Reveal & Structural Scale",
+    poster: "/posters/raamah-construction.jpg",
+    video: "/videos/raamah-construction.mp4",
+  },
+  {
+    id: "reel-anmol-res",
+    client: "Anmol Construction",
+    sector: "REAL ESTATE",
+    fieldSlug: "real-estate",
+    title: "Site Engineer Walkthrough & Plan Quality",
+    poster: "/posters/anmol-residences.jpg",
+    video: "/videos/anmol-residences.mp4",
+  },
+];
+
+export const REEL_ARCHIVE: ReelShowcaseItem[] = RAW_REEL_ARCHIVE.map(
+  (item) => ({
+    ...item,
+    poster: mediaUrl(item.poster),
+    video: mediaUrl(item.video),
   })
 );
 

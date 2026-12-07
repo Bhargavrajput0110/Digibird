@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { Volume2, VolumeX } from "lucide-react";
 import { FEATURED_PROJECTS, type ProjectItem } from "@/data/digibird";
 import StageWebGLCanvas, {
   type StageTransitionMode,
@@ -15,6 +16,7 @@ const CYCLE_DURATION_MS = 4800;
 export default function FeaturedProjectsCarousel() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [hoverPip, setHoverPip] = useState(false);
   const [swipeDir, setSwipeDir] = useState<"next" | "prev" | null>(null);
   const [transitionMode, setTransitionMode] =
@@ -284,6 +286,7 @@ export default function FeaturedProjectsCarousel() {
               transitionMode={transitionMode}
               transitionOrigin={originCoords}
               isPlaying={isPlaying}
+              muted={isMuted}
               reducedMotion={reducedMotion}
             />
           </div>
@@ -378,6 +381,7 @@ export default function FeaturedProjectsCarousel() {
                         src={nextProject.video}
                         poster={nextProject.image}
                         crossOrigin="anonymous"
+                        preload="metadata"
                         autoPlay
                         muted
                         loop
@@ -509,6 +513,24 @@ export default function FeaturedProjectsCarousel() {
                     className="transition-colors hover:text-[#F4EFE9] cursor-pointer"
                   >
                     {userPaused ? "Play" : "Pause"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsMuted((m) => !m)}
+                    aria-label={isMuted ? "Unmute video audio" : "Mute video audio"}
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F4EFE9] cursor-pointer"
+                  >
+                    {isMuted ? (
+                      <>
+                        <VolumeX className="h-3.5 w-3.5" />
+                        <span>Sound</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5 text-[#53A2C7]" />
+                        <span className="text-[#F4EFE9]">Sound On</span>
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"

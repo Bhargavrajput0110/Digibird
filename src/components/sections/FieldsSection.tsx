@@ -129,6 +129,7 @@ export default function FieldsSection() {
                                 src={field.previewVideo}
                                 poster={field.previewImage}
                                 crossOrigin="anonymous"
+                                preload="metadata"
                                 autoPlay
                                 muted
                                 loop

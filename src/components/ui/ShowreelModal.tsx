@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Pause, Play, X } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { mediaUrl } from "@/lib/media";
 
@@ -74,6 +74,19 @@ const REEL_SCENES: ReelScene[] = [
 export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [muted, setMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = muted;
+    if (playing) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+    }
+  }, [playing, muted, sceneIndex, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -177,11 +190,13 @@ export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
                         className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
                       />
                       <video
+                        ref={videoRef}
                         src={current.video}
                         poster={current.image}
                         crossOrigin="anonymous"
+                        preload="auto"
                         autoPlay
-                        muted
+                        muted={muted}
                         loop
                         playsInline
                         className="relative z-10 h-[92%] w-auto max-w-full rounded-[10px] object-contain shadow-2xl ring-1 ring-[#F4EFE9]/15"
@@ -219,6 +234,25 @@ export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
+                    onClick={() => setMuted((m) => !m)}
+                    aria-label={muted ? "Unmute showreel" : "Mute showreel"}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F4EFE9]/40 bg-[#464645]/80 px-4 type-mono-small text-[#F4EFE9] backdrop-blur-sm transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+                  >
+                    {muted ? (
+                      <>
+                        <VolumeX className="h-3.5 w-3.5" />
+                        <span>Muted</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5 text-[#53A2C7]" />
+                        <span>Sound On</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setPlaying((p) => !p)}
                     aria-label={playing ? "Pause reel" : "Play reel"}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F4EFE9]/40 bg-[#464645]/80 px-5 type-mono-small text-[#F4EFE9] backdrop-blur-sm transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
@@ -249,7 +283,7 @@ export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
             </div>
 
             {/* Scene Chapter Scrubber */}
-            <div className="grid grid-cols-5 border-t border-[#F4EFE9]/15 bg-[#464645]">
+            <div className="grid grid-cols-3 border-t border-[#F4EFE9]/15 bg-[#464645] sm:grid-cols-6">
               {REEL_SCENES.map((scene, idx) => {
                 const isActive = idx === sceneIndex;
                 return (
