@@ -98,7 +98,70 @@ export default function HeroShaderCanvas({
   alt,
 }: HeroShaderCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
+
+  useEffect(() => {
+    if (!videoSrc || fallbackMode) return;
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    let visible = true;
+    const ensurePlay = () => {
+      if (document.hidden || !visible || !video.paused) return;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    };
+
+    const onReady = () => ensurePlay();
+    const onEnded = () => {
+      video.currentTime = 0;
+      ensurePlay();
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (!video.paused) video.pause();
+      } else {
+        ensurePlay();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          ensurePlay();
+        } else if (!video.paused) {
+          video.pause();
+        }
+      },
+      { threshold: 0.01, rootMargin: "80px 0px" }
+    );
+
+    io.observe(video);
+    video.addEventListener("loadedmetadata", onReady);
+    video.addEventListener("loadeddata", onReady);
+    video.addEventListener("canplay", onReady);
+    video.addEventListener("ended", onEnded);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    ensurePlay();
+
+    return () => {
+      io.disconnect();
+      video.removeEventListener("loadedmetadata", onReady);
+      video.removeEventListener("loadeddata", onReady);
+      video.removeEventListener("canplay", onReady);
+      video.removeEventListener("ended", onEnded);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [videoSrc, fallbackMode]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -277,14 +340,17 @@ export default function HeroShaderCanvas({
   if (videoSrc && !fallbackMode) {
     return (
       <video
+        ref={videoRef}
         src={videoSrc}
         poster={imageSrc}
-        crossOrigin="anonymous"
+        preload="auto"
         autoPlay
         muted
         loop
         playsInline
-        className="h-full w-full object-cover opacity-85"
+        disablePictureInPicture
+        disableRemotePlayback
+        className="h-full w-full transform-gpu object-cover opacity-85"
       />
     );
   }

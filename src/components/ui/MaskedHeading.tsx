@@ -484,13 +484,57 @@ const MaskedHeading: React.FC<MaskedHeadingProps> = ({
   });
 
   useEffect(() => {
+    const root = rootRef.current;
     const video = mediaRef.current?.querySelector("video");
-    if (
-      video &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
-    ) {
+    if (!root || !video || mediaType !== "video") return;
+
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
       video.pause();
+      return;
     }
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    let visible = false;
+    const ensurePlay = () => {
+      if (document.hidden || !visible || !video.paused) return;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (!video.paused) video.pause();
+      } else {
+        ensurePlay();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          ensurePlay();
+        } else if (!video.paused) {
+          video.pause();
+        }
+      },
+      { threshold: 0.02, rootMargin: "160px 0px" }
+    );
+
+    io.observe(root);
+    video.addEventListener("canplay", ensurePlay);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      io.disconnect();
+      video.removeEventListener("canplay", ensurePlay);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [mediaType, src]);
 
   useIsomorphicLayoutEffect(() => {
@@ -773,11 +817,13 @@ const MaskedHeading: React.FC<MaskedHeadingProps> = ({
                 className="block h-full w-full select-none object-cover"
                 src={src || undefined}
                 poster={poster || undefined}
-                crossOrigin="anonymous"
+                preload="metadata"
                 autoPlay
                 muted
                 loop
                 playsInline
+                disablePictureInPicture
+                disableRemotePlayback
               />
             ) : (
               <img

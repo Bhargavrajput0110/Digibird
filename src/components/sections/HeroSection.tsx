@@ -27,14 +27,9 @@ export default function HeroSection() {
     offset: ["start start", "end start"],
   });
 
-  // Cinema aperture mask closing cleanly as visitor scrolls down into Client Logos
+  // Cinema aperture frame scaling smoothly as visitor scrolls down into Client Logos
   const stageScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
   const stageRadius = useTransform(scrollYProgress, [0, 0.75], [0, 28]);
-  const stageClip = useTransform(
-    scrollYProgress,
-    [0, 0.95],
-    ["inset(0% 0% 0% 0% round 0px)", "inset(5% 3.5% 10% 3.5% round 28px)"]
-  );
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-14%"]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25]);
 
@@ -57,16 +52,15 @@ export default function HeroSection() {
               : {
                   scale: stageScale,
                   borderRadius: stageRadius,
-                  clipPath: stageClip,
                 }
           }
-          className="relative flex min-h-[600px] h-[100svh] max-h-[840px] w-full flex-col justify-between overflow-hidden bg-[#464645]"
+          className="relative flex min-h-[600px] h-[100svh] max-h-[840px] w-full transform-gpu flex-col justify-between overflow-hidden bg-[#464645]"
         >
           {/* Interactive WebGL atmospheric studio stage */}
           <div className="pointer-events-none absolute inset-0">
             <HeroShaderCanvas
               imageSrc={mediaUrl("/posters/landing-hero.jpg")}
-              videoSrc={mediaUrl("/videos/landing-hero.mp4")}
+              videoSrc={mediaUrl("/videos/landing-hero-v2.mp4")}
               alt="Digibird landing hero production video"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#3A3A39]/60 via-[#464645]/20 to-[#3A3A39]/85" />

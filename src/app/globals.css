@@ -285,11 +285,6 @@
   will-change: transform;
 }
 
-.marquee-container:hover .marquee-track,
-.marquee-container:hover .marquee-track-reverse {
-  animation-play-state: paused;
-}
-
 /* Subtle monochrome cinema grain overlay on charcoal sections */
 .charcoal-grain {
   background-image: radial-gradient(rgba(244, 239, 233, 0.045) 0.75px, transparent 0.75px);

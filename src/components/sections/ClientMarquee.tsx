@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { mediaUrl } from "@/lib/media";
 import MaskedHeading from "@/components/ui/MaskedHeading";
 
@@ -63,11 +66,31 @@ const ROWS: { logos: ClientLogoEntry[]; reverse?: boolean; duration: string }[] 
   },
 ];
 
-function LogoTile({ logo }: { logo: ClientLogoEntry }) {
+function LogoTile({
+  logo,
+  isHovered,
+  onMouseHoverChange,
+}: {
+  logo: ClientLogoEntry;
+  isHovered: boolean;
+  onMouseHoverChange: (hovered: boolean) => void;
+}) {
   return (
     <div
       title={`${logo.name} — ${logo.sector}`}
-      className="group mx-2 flex h-[76px] w-[224px] shrink-0 flex-col items-center justify-center rounded-[12px] bg-[#E9E2D9]/35 px-6 py-2.5 text-[#464645]/80 transition-all duration-300 hover:bg-[#E9E2D9] md:mx-2.5 md:h-[84px] md:w-[252px] md:px-7"
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") onMouseHoverChange(true);
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType === "mouse") onMouseHoverChange(true);
+      }}
+      onPointerLeave={() => onMouseHoverChange(false)}
+      onPointerDown={(e) => {
+        if (e.pointerType !== "mouse") onMouseHoverChange(false);
+      }}
+      className={`mx-2 flex h-[76px] w-[224px] shrink-0 flex-col items-center justify-center rounded-[12px] px-6 py-2.5 text-[#464645]/80 transition-all duration-300 md:mx-2.5 md:h-[84px] md:w-[252px] md:px-7 ${
+        isHovered ? "bg-[#E9E2D9]" : "bg-[#E9E2D9]/35"
+      }`}
     >
       <div className="flex h-[44px] w-full items-center justify-center md:h-[48px]">
         <img
@@ -77,10 +100,16 @@ function LogoTile({ logo }: { logo: ClientLogoEntry }) {
           height={logo.height}
           loading="lazy"
           decoding="async"
-          className={`max-h-[42px] max-w-[164px] h-auto w-auto object-contain opacity-80 mix-blend-multiply transition-all duration-300 group-hover:scale-[1.03] group-hover:opacity-100 md:max-h-[46px] md:max-w-[184px] ${logo.scaleClass ?? ""}`}
+          className={`max-h-[42px] max-w-[164px] h-auto w-auto object-contain mix-blend-multiply transition-all duration-300 md:max-h-[46px] md:max-w-[184px] ${
+            isHovered ? "scale-[1.03] opacity-100" : "opacity-80"
+          } ${logo.scaleClass ?? ""}`}
         />
       </div>
-      <span className="type-mono-small mt-1 truncate max-w-full text-[9.5px] tracking-[0.13em] text-[#464645]/0 transition-colors duration-300 group-hover:text-[#464645]/75">
+      <span
+        className={`type-mono-small mt-1 truncate max-w-full text-[9.5px] tracking-[0.13em] transition-colors duration-300 ${
+          isHovered ? "text-[#464645]/75" : "text-[#464645]/0"
+        }`}
+      >
         {logo.name.toUpperCase()}
       </span>
     </div>
@@ -89,14 +118,27 @@ function LogoTile({ logo }: { logo: ClientLogoEntry }) {
 
 /**
  * 3-row architectural client logo wall featuring real PNG client marks
- * hosted on Cloudflare R2 (`logos/`), pausing smoothly on hover.
+ * hosted on Cloudflare R2 (`logos/`), pausing the active row only on true mouse hover.
  */
 export default function ClientMarquee() {
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [hoveredTileKey, setHoveredTileKey] = useState<string | null>(null);
+
   return (
     <section
       id="clients"
       aria-label="Client brands"
-      className="marquee-container relative overflow-hidden border-y border-[#464645]/15 bg-[#F4EFE9] pt-8 pb-10 md:pt-12 md:pb-12"
+      onPointerLeave={() => {
+        setHoveredRow(null);
+        setHoveredTileKey(null);
+      }}
+      onPointerDown={(e) => {
+        if (e.pointerType !== "mouse") {
+          setHoveredRow(null);
+          setHoveredTileKey(null);
+        }
+      }}
+      className="relative overflow-hidden border-y border-[#464645]/15 bg-[#F4EFE9] pt-8 pb-10 md:pt-12 md:pb-12"
     >
       {/* Masked video-in-text bridge transitioning cleanly out of the Hero closing aperture */}
       <div className="container-digibird mb-7 text-center md:mb-10">
@@ -107,7 +149,7 @@ export default function ClientMarquee() {
           text="GROWING FUTURE BRANDS"
           tag="h2"
           mediaType="video"
-          src={mediaUrl("/videos/landing-hero.mp4")}
+          src={mediaUrl("/videos/landing-hero-v2.mp4")}
           poster={mediaUrl("/posters/landing-hero.jpg")}
           fillScale={1.22}
           parallax={26}
@@ -151,7 +193,11 @@ export default function ClientMarquee() {
               className={
                 row.reverse ? "marquee-track-reverse" : "marquee-track"
               }
-              style={{ animationDuration: row.duration }}
+              style={{
+                animationDuration: row.duration,
+                animationPlayState:
+                  hoveredRow === rowIdx ? "paused" : "running",
+              }}
             >
               {[0, 1].map((dup) => (
                 <div
@@ -159,12 +205,29 @@ export default function ClientMarquee() {
                   className="flex shrink-0 items-center"
                   aria-hidden={dup === 1}
                 >
-                  {row.logos.map((logo, idx) => (
-                    <LogoTile
-                      key={`${rowIdx}-${dup}-${logo.name}-${idx}`}
-                      logo={logo}
-                    />
-                  ))}
+                  {row.logos.map((logo, idx) => {
+                    const tileKey = `${rowIdx}-${dup}-${logo.name}-${idx}`;
+                    return (
+                      <LogoTile
+                        key={tileKey}
+                        logo={logo}
+                        isHovered={hoveredTileKey === tileKey}
+                        onMouseHoverChange={(hovered) => {
+                          if (hovered) {
+                            setHoveredRow(rowIdx);
+                            setHoveredTileKey(tileKey);
+                          } else {
+                            setHoveredRow((prev) =>
+                              prev === rowIdx ? null : prev
+                            );
+                            setHoveredTileKey((prev) =>
+                              prev === tileKey ? null : prev
+                            );
+                          }
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               ))}
             </div>
