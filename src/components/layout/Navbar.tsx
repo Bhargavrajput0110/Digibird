@@ -274,28 +274,12 @@ export default function Navbar() {
                           onClick={() => setOpenMenu(null)}
                           className="group/card rounded-[14px] border border-transparent bg-[#E9E2D9]/55 p-2.5 transition-all duration-300 hover:border-[#464645]/20 hover:bg-[#E9E2D9]"
                         >
-                          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#2D2D2C]">
-                            {proj.image.includes("/posters/") ? (
-                              <>
-                                <img
-                                  src={proj.image}
-                                  alt=""
-                                  aria-hidden="true"
-                                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-lg"
-                                />
-                                <img
-                                  src={proj.image}
-                                  alt={proj.title}
-                                  className="relative z-10 mx-auto h-full w-auto max-w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-105"
-                                />
-                              </>
-                            ) : (
-                              <img
-                                src={proj.image}
-                                alt={proj.title}
-                                className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-105"
-                              />
-                            )}
+                          <div className="overflow-hidden rounded-[10px] bg-[#464645]">
+                            <img
+                              src={proj.image}
+                              alt={proj.title}
+                              className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-105"
+                            />
                           </div>
                           <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
                             <span className="type-body font-medium text-[#464645]">

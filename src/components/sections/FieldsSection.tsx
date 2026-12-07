@@ -32,11 +32,18 @@ export default function FieldsSection() {
         <div className="border-t border-[#464645]/15">
           {FIELDS_LIST.map((field) => {
             const isOpen = openSlug === field.slug;
+            const isLongName = field.name.length > 20;
+            const activeTitleTransform = isLongName
+              ? "translate-x-[10px] scale-[1.04] md:translate-x-[14px] md:scale-x-[1.09] md:scale-y-[1.1]"
+              : "translate-x-[12px] scale-[1.06] md:translate-x-[18px] md:scale-x-[1.24] md:scale-y-[1.15]";
+            const hoverTitleTransform = isLongName
+              ? "group-hover:translate-x-[10px] group-hover:scale-[1.04] md:group-hover:translate-x-[14px] md:group-hover:scale-x-[1.09] md:group-hover:scale-y-[1.1]"
+              : "group-hover:translate-x-[12px] group-hover:scale-[1.06] md:group-hover:translate-x-[18px] md:group-hover:scale-x-[1.24] md:group-hover:scale-y-[1.15]";
 
             return (
               <div
                 key={field.index}
-                className={`border-b border-[#464645]/15 transition-colors duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`border-b border-[#464645]/15 transition-colors duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isOpen
                     ? "bg-[#464645] text-[#F4EFE9]"
                     : "hover:bg-[#464645] hover:text-[#F4EFE9]"
@@ -46,12 +53,12 @@ export default function FieldsSection() {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => toggleRow(field.slug)}
-                  className="group relative flex min-h-[76px] w-full flex-col justify-between gap-2 px-3 py-5 text-left cursor-pointer md:flex-row md:items-center md:px-5 md:py-6"
+                  className="group relative flex min-h-[82px] w-full flex-col justify-between gap-2 px-3 py-6 text-left cursor-pointer md:flex-row md:items-center md:px-5 md:py-7"
                 >
-                  {/* Left: Index + Large Industry Name sliding ~16px right on hover/open */}
-                  <div className="flex items-baseline gap-6 md:gap-10">
+                  {/* Left: Index + Large Industry Name scaling wider & larger cleanly on hover/open */}
+                  <div className="flex min-w-0 flex-1 items-baseline gap-6 md:gap-10 md:pr-6">
                     <span
-                      className={`type-mono-small w-6 shrink-0 transition-colors duration-[350ms] ${
+                      className={`type-mono-small w-6 shrink-0 transition-colors duration-[380ms] ${
                         isOpen
                           ? "text-[#F4EFE9]/75"
                           : "text-[#464645]/75 group-hover:text-[#F4EFE9]/75"
@@ -61,10 +68,8 @@ export default function FieldsSection() {
                     </span>
 
                     <span
-                      className={`type-field-row transition-transform duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isOpen
-                          ? "translate-x-[16px]"
-                          : "group-hover:translate-x-[16px]"
+                      className={`type-field-row inline-block origin-left will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none ${
+                        isOpen ? activeTitleTransform : hoverTitleTransform
                       }`}
                     >
                       {field.name}
@@ -72,7 +77,7 @@ export default function FieldsSection() {
                   </div>
 
                   {/* Right: Mono description + arrow rotating 45 deg over 0.35s */}
-                  <div className="flex items-center justify-between gap-6 pl-12 md:w-[34%] md:pl-0">
+                  <div className="flex shrink-0 items-center justify-between gap-6 pl-12 md:w-[32%] md:pl-0">
                     <span
                       className={`type-mono-small transition-colors duration-[350ms] ${
                         isOpen
@@ -117,30 +122,23 @@ export default function FieldsSection() {
                     >
                       <div className="grid grid-cols-1 items-center gap-6 border-t border-[#F4EFE9]/15 px-4 pt-6 pb-8 md:grid-cols-12 md:gap-8 md:px-6 md:pt-7 md:pb-9">
                         <div className="md:col-span-4">
-                          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[#2D2D2C] ring-1 ring-[#F4EFE9]/15">
-                            <img
-                              src={field.previewImage}
-                              alt=""
-                              aria-hidden="true"
-                              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
-                            />
+                          <div className="overflow-hidden rounded-[12px] bg-[#3A3A39] ring-1 ring-[#F4EFE9]/15">
                             {field.previewVideo ? (
                               <video
                                 src={field.previewVideo}
                                 poster={field.previewImage}
                                 crossOrigin="anonymous"
-                                preload="metadata"
                                 autoPlay
                                 muted
                                 loop
                                 playsInline
-                                className="relative z-10 mx-auto h-full w-auto max-w-full object-contain shadow-xl"
+                                className="aspect-[16/10] w-full object-cover"
                               />
                             ) : (
                               <img
                                 src={field.previewImage}
                                 alt={`${field.name} creative showcase`}
-                                className="relative z-10 h-full w-full object-cover"
+                                className="aspect-[16/10] w-full object-cover"
                               />
                             )}
                           </div>

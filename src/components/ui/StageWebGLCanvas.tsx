@@ -62,58 +62,6 @@ vec2 coverUv(vec2 uv, vec2 res, vec2 imgSize, float zoom, vec2 offset) {
   return clamp(centered, 0.002, 0.998);
 }
 
-vec2 containPortraitUv(vec2 uv, vec2 res, vec2 imgSize, float zoom, vec2 offset, out float inBox, out vec2 localUv) {
-  float resAspect = res.x / max(res.y, 1.0);
-  float imgAspect = imgSize.x / max(imgSize.y, 1.0);
-  float fgHeight = 0.90;
-  float fgWidth = fgHeight * imgAspect / resAspect;
-  vec2 halfSize = vec2(fgWidth * 0.5, fgHeight * 0.5);
-  vec2 delta = (uv - 0.5) / max(zoom, 0.001) + offset * 0.3;
-  localUv = (delta / max(halfSize, vec2(0.0001))) * 0.5 + 0.5;
-  vec2 aspectDelta = delta * vec2(resAspect, 1.0);
-  vec2 aspectHalf = halfSize * vec2(resAspect, 1.0);
-  float r = 0.024;
-  vec2 q = abs(aspectDelta) - (aspectHalf - r);
-  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-  inBox = 1.0 - smoothstep(-0.003, 0.003, d);
-  return clamp(localUv, 0.002, 0.998);
-}
-
-vec3 sampleStageTexture(sampler2D tex, vec2 baseUv, vec2 res, vec2 imgSize, float zoom, vec2 offset, float chroma) {
-  float resAspect = res.x / max(res.y, 1.0);
-  float imgAspect = imgSize.x / max(imgSize.y, 1.0);
-  if (imgAspect / max(resAspect, 0.001) < 0.72) {
-    vec2 bgUv = coverUv(baseUv, res, imgSize, zoom * 1.12, offset);
-    vec2 bOff = vec2(0.018, 0.028);
-    vec3 bgCol = (
-      texture(tex, bgUv).rgb +
-      texture(tex, clamp(bgUv + vec2(bOff.x, 0.0), 0.002, 0.998)).rgb +
-      texture(tex, clamp(bgUv - vec2(bOff.x, 0.0), 0.002, 0.998)).rgb +
-      texture(tex, clamp(bgUv + vec2(0.0, bOff.y), 0.002, 0.998)).rgb +
-      texture(tex, clamp(bgUv - vec2(0.0, bOff.y), 0.002, 0.998)).rgb
-    ) * 0.2 * 0.34;
-
-    float inBox = 0.0;
-    vec2 localUv = vec2(0.0);
-    vec2 fgUv = containPortraitUv(baseUv, res, imgSize, zoom, offset, inBox, localUv);
-    vec3 fgCol = vec3(
-      texture(tex, clamp(fgUv + vec2(chroma, 0.0), 0.002, 0.998)).r,
-      texture(tex, fgUv).g,
-      texture(tex, clamp(fgUv - vec2(chroma, 0.0), 0.002, 0.998)).b
-    );
-    float edgeDist = max(abs(localUv.x - 0.5), abs(localUv.y - 0.5));
-    float border = smoothstep(0.01, 0.002, abs(edgeDist - 0.5)) * inBox;
-    vec3 framed = mix(fgCol, vec3(0.957, 0.937, 0.914), border * 0.14);
-    return mix(bgCol, framed, inBox);
-  }
-  vec2 uvCover = coverUv(baseUv, res, imgSize, zoom, offset);
-  return vec3(
-    texture(tex, clamp(uvCover + vec2(chroma, 0.0), 0.002, 0.998)).r,
-    texture(tex, uvCover).g,
-    texture(tex, clamp(uvCover - vec2(chroma, 0.0), 0.002, 0.998)).b
-  );
-}
-
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
 }
@@ -172,11 +120,22 @@ void main() {
   float currZoom = 1.02 + sin(u_time * 0.25) * 0.018 * u_playing + (u_mode < 1.5 ? u_progress * 0.04 : 0.0);
   float nextZoom = 1.02 + (u_mode < 1.5 ? (1.0 - u_progress) * 0.055 : 0.0) + sin(u_time * 0.22) * 0.014 * u_playing;
 
+  vec2 uvCurr = coverUv(v_uv + refractDir, u_res, u_currSize, currZoom, -ptrShift);
+  vec2 uvNext = coverUv(v_uv - refractDir * 0.75, u_res, u_nextSize, nextZoom, -ptrShift);
+
   // Subtle prism dispersion strictly along transition glass wave or fast cursor wake
   float wakeChroma = length(u_ptrVel) * wakeEnvelope * 0.18;
   float chroma = seamMask * 0.005 + wakeChroma;
-  vec3 colCurr = sampleStageTexture(u_currTex, v_uv + refractDir, u_res, u_currSize, currZoom, -ptrShift, chroma);
-  vec3 colNext = sampleStageTexture(u_nextTex, v_uv - refractDir * 0.75, u_res, u_nextSize, nextZoom, -ptrShift, chroma);
+  vec3 colCurr = vec3(
+    texture(u_currTex, clamp(uvCurr + vec2(chroma, 0.0), 0.002, 0.998)).r,
+    texture(u_currTex, uvCurr).g,
+    texture(u_currTex, clamp(uvCurr - vec2(chroma, 0.0), 0.002, 0.998)).b
+  );
+  vec3 colNext = vec3(
+    texture(u_nextTex, clamp(uvNext + vec2(chroma, 0.0), 0.002, 0.998)).r,
+    texture(u_nextTex, uvNext).g,
+    texture(u_nextTex, clamp(uvNext - vec2(chroma, 0.0), 0.002, 0.998)).b
+  );
 
   // Dim outgoing slightly during radial morph takeover
   if (u_mode < 1.5 && u_progress < 0.999) {
@@ -242,7 +201,7 @@ export default function StageWebGLCanvas({
 }: StageWebGLCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
   const [webglReady, setWebglReady] = useState(false);
 
   const glRef = useRef<WebGL2RenderingContext | null>(null);
@@ -271,15 +230,20 @@ export default function StageWebGLCanvas({
   stateRef.current.playingFlag = isPlaying ? 1 : 0;
 
   useEffect(() => {
-    const vid = videoRef.current;
+    const vid = videoElRef.current;
     if (!vid) return;
     vid.muted = muted;
+  }, [muted, videoSrc]);
+
+  useEffect(() => {
+    const vid = videoElRef.current;
+    if (!vid) return;
     if (isPlaying) {
-      vid.play().catch(() => {});
+      void vid.play().catch(() => {});
     } else {
       vid.pause();
     }
-  }, [isPlaying, muted, videoSrc]);
+  }, [isPlaying, videoSrc]);
 
   const uploadTexture = (src: string, onReady?: (s: string) => void) => {
     const gl = glRef.current;
@@ -576,27 +540,17 @@ export default function StageWebGLCanvas({
       className="relative h-full w-full overflow-hidden bg-[#262625]"
     >
       {videoSrc ? (
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#181817] px-4 pt-[84px] pb-[196px] sm:pb-[204px] lg:px-10 lg:pt-[96px] lg:pb-[192px]">
-          <img
-            src={imageSrc}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
-          />
-          <video
-            ref={videoRef}
-            key={videoSrc}
-            src={videoSrc}
-            poster={imageSrc}
-            crossOrigin="anonymous"
-            preload="auto"
-            autoPlay
-            muted={muted}
-            loop
-            playsInline
-            className="relative z-10 h-full w-auto max-w-full rounded-[14px] object-contain shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88)] ring-1 ring-[#F4EFE9]/15"
-          />
-        </div>
+        <video
+          ref={videoElRef}
+          src={videoSrc}
+          poster={imageSrc}
+          crossOrigin="anonymous"
+          autoPlay
+          muted={muted}
+          loop
+          playsInline
+          className="h-full w-full object-cover"
+        />
       ) : (
         <>
           <img

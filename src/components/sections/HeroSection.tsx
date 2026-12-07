@@ -6,6 +6,7 @@ import { SITE_META } from "@/data/digibird";
 import MagneticButton from "@/components/ui/MagneticButton";
 import ShowreelModal from "@/components/ui/ShowreelModal";
 import HeroShaderCanvas from "@/components/ui/HeroShaderCanvas";
+import MaskedHeading from "@/components/ui/MaskedHeading";
 import { mediaUrl } from "@/lib/media";
 
 export default function HeroSection() {
@@ -26,9 +27,14 @@ export default function HeroSection() {
     offset: ["start start", "end start"],
   });
 
-  // Cinema aperture frame compression as visitor scrolls out of Hero
-  const stageScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
-  const stageRadius = useTransform(scrollYProgress, [0, 0.7], [0, 24]);
+  // Cinema aperture mask closing cleanly as visitor scrolls down into Client Logos
+  const stageScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
+  const stageRadius = useTransform(scrollYProgress, [0, 0.75], [0, 28]);
+  const stageClip = useTransform(
+    scrollYProgress,
+    [0, 0.95],
+    ["inset(0% 0% 0% 0% round 0px)", "inset(5% 3.5% 10% 3.5% round 28px)"]
+  );
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-14%"]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25]);
 
@@ -51,6 +57,7 @@ export default function HeroSection() {
               : {
                   scale: stageScale,
                   borderRadius: stageRadius,
+                  clipPath: stageClip,
                 }
           }
           className="relative flex min-h-[600px] h-[100svh] max-h-[840px] w-full flex-col justify-between overflow-hidden bg-[#464645]"
@@ -58,8 +65,9 @@ export default function HeroSection() {
           {/* Interactive WebGL atmospheric studio stage */}
           <div className="pointer-events-none absolute inset-0">
             <HeroShaderCanvas
-              imageSrc={mediaUrl("/images/hero-showreel.webp")}
-              alt="Digibird creative studio production set"
+              imageSrc={mediaUrl("/posters/landing-hero.jpg")}
+              videoSrc={mediaUrl("/videos/landing-hero.mp4")}
+              alt="Digibird landing hero production video"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#3A3A39]/60 via-[#464645]/20 to-[#3A3A39]/85" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#3A3A39]/55 via-transparent to-[#3A3A39]/30" />
@@ -100,36 +108,38 @@ export default function HeroSection() {
             className="container-digibird relative z-10 pb-11 md:pb-14"
           >
             <div className="flex flex-col justify-between gap-8 border-t border-[#F4EFE9]/15 pt-8 md:flex-row md:items-end md:pt-10">
-              <h1 className="type-hero max-w-[14ch] text-[#F4EFE9]">
-                <span className="block overflow-hidden">
-                  <motion.span
-                    className="block"
-                    initial={{ y: "105%" }}
-                    animate={{ y: "0%" }}
-                    transition={{
-                      duration: 0.85,
-                      delay: 0.08,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    We help brands
-                  </motion.span>
-                </span>
-                <span className="block overflow-hidden">
-                  <motion.span
-                    className="block"
-                    initial={{ y: "105%" }}
-                    animate={{ y: "0%" }}
-                    transition={{
-                      duration: 0.85,
-                      delay: 0.18,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    take off.
-                  </motion.span>
-                </span>
-              </h1>
+              <div className="w-full max-w-[780px] flex-1">
+                <MaskedHeading
+                  text="We help brands take off."
+                  tag="h1"
+                  mediaType="image"
+                  src={mediaUrl("/images/service-design.webp")}
+                  fillScale={1.25}
+                  parallax={22}
+                  drift={14}
+                  hoverZoom={0.07}
+                  brightness={1.85}
+                  saturation={0.28}
+                  tint="rgba(244, 239, 233, 0.72)"
+                  outline
+                  outlineColor="rgba(244, 239, 233, 0.88)"
+                  outlineWidth={1.1}
+                  spotlight
+                  spotlightRadius={190}
+                  reveal="rise"
+                  trigger="mount"
+                  duration={1.05}
+                  stagger={0.09}
+                  align="left"
+                  weight={700}
+                  tracking={-0.04}
+                  lineHeight={0.96}
+                  textScale={0.11}
+                  minFontSize={40}
+                  maxFontSize={96}
+                  className="text-[#F4EFE9]"
+                />
+              </div>
 
               <motion.div
                 initial={{ opacity: 0, y: 18 }}

@@ -138,13 +138,7 @@ export default async function CaseStudyPage({
               {project.video && (
                 <RevealBlock>
                   <figure>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#2D2D2C] ring-1 ring-[#464645]/10">
-                      <img
-                        src={project.image}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
-                      />
+                    <div className="overflow-hidden rounded-[16px] bg-[#E9E2D9] ring-1 ring-[#464645]/10">
                       <video
                         src={project.video}
                         poster={project.image}
@@ -154,7 +148,7 @@ export default async function CaseStudyPage({
                         muted
                         loop
                         playsInline
-                        className="relative z-10 mx-auto h-full w-auto max-w-full object-contain shadow-2xl"
+                        className="aspect-[16/10] w-full object-cover"
                       />
                     </div>
                     <figcaption className="type-mono-small mt-3 text-[#464645]/75">
@@ -163,37 +157,22 @@ export default async function CaseStudyPage({
                   </figure>
                 </RevealBlock>
               )}
-              {project.gallery.map((frame, i) => {
-                const isPortrait = frame.image.includes("/posters/");
-                return (
-                  <RevealBlock key={frame.caption} delay={(i + 1) * 0.06}>
-                    <figure>
-                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#2D2D2C] ring-1 ring-[#464645]/10">
-                        {isPortrait && (
-                          <img
-                            src={frame.image}
-                            alt=""
-                            aria-hidden="true"
-                            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
-                          />
-                        )}
-                        <img
-                          src={frame.image}
-                          alt={frame.caption}
-                          className={`relative z-10 h-full ${
-                            isPortrait
-                              ? "mx-auto w-auto max-w-full object-contain shadow-xl"
-                              : "w-full object-cover"
-                          }`}
-                        />
-                      </div>
-                      <figcaption className="type-mono-small mt-3 text-[#464645]/75">
-                        {frame.caption}
-                      </figcaption>
-                    </figure>
-                  </RevealBlock>
-                );
-              })}
+              {project.gallery.map((frame, i) => (
+                <RevealBlock key={frame.caption} delay={(i + 1) * 0.06}>
+                  <figure>
+                    <div className="overflow-hidden rounded-[16px] bg-[#E9E2D9] ring-1 ring-[#464645]/10">
+                      <img
+                        src={frame.image}
+                        alt={frame.caption}
+                        className="aspect-[16/10] w-full object-cover"
+                      />
+                    </div>
+                    <figcaption className="type-mono-small mt-3 text-[#464645]/75">
+                      {frame.caption}
+                    </figcaption>
+                  </figure>
+                </RevealBlock>
+              ))}
             </div>
           </div>
         </div>

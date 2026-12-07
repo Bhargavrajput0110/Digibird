@@ -11,6 +11,7 @@ import StageWebGLCanvas, {
 import ProjectModal from "@/components/ui/ProjectModal";
 
 const TOTAL_PROJECTS = FEATURED_PROJECTS.length;
+
 const CYCLE_DURATION_MS = 4800;
 
 export default function FeaturedProjectsCarousel() {
@@ -28,6 +29,7 @@ export default function FeaturedProjectsCarousel() {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stageInteractiveRef = useRef<HTMLDivElement | null>(null);
   const stageGpuRef = useRef<HTMLDivElement | null>(null);
   const pipCardRef = useRef<HTMLButtonElement | null>(null);
 
@@ -71,7 +73,7 @@ export default function FeaturedProjectsCarousel() {
             Math.min(
               0.95,
               (pipRect.left + pipRect.width / 2 - secRect.left) /
-                Math.max(secRect.width, 1)
+              Math.max(secRect.width, 1)
             )
           ),
           y: Math.max(
@@ -79,7 +81,7 @@ export default function FeaturedProjectsCarousel() {
             Math.min(
               0.95,
               (pipRect.top + pipRect.height / 2 - secRect.top) /
-                Math.max(secRect.height, 1)
+              Math.max(secRect.height, 1)
             )
           ),
         });
@@ -176,30 +178,38 @@ export default function FeaturedProjectsCarousel() {
     }
   };
 
-  // Trackpad two-finger horizontal gesture (deltaX) or Shift+Wheel
-  const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const horiz =
-      Math.abs(e.deltaX) > Math.abs(e.deltaY)
-        ? e.deltaX
-        : e.shiftKey
-        ? e.deltaY
-        : 0;
-    if (Math.abs(horiz) < 20) return;
+  // Trackpad two-finger horizontal gesture (deltaX) or Shift+Wheel (non-passive so preventDefault never throws)
+  useEffect(() => {
+    const el = stageInteractiveRef.current;
+    if (!el) return;
 
-    e.preventDefault();
-    const now = performance.now();
-    if (now - wheelCooldownRef.current < 850) return;
-    wheelCooldownRef.current = now;
+    const handleStageWheel = (e: WheelEvent) => {
+      const horiz =
+        Math.abs(e.deltaX) > Math.abs(e.deltaY)
+          ? e.deltaX
+          : e.shiftKey
+            ? e.deltaY
+            : 0;
+      if (Math.abs(horiz) < 20) return;
 
-    if (horiz > 0) {
-      triggerAdvance((activeIdx + 1) % TOTAL_PROJECTS, "bottom-left");
-    } else {
-      triggerAdvance(
-        (activeIdx - 1 + TOTAL_PROJECTS) % TOTAL_PROJECTS,
-        "from-left"
-      );
-    }
-  };
+      e.preventDefault();
+      const now = performance.now();
+      if (now - wheelCooldownRef.current < 850) return;
+      wheelCooldownRef.current = now;
+
+      if (horiz > 0) {
+        triggerAdvance((activeIdx + 1) % TOTAL_PROJECTS, "bottom-left");
+      } else {
+        triggerAdvance(
+          (activeIdx - 1 + TOTAL_PROJECTS) % TOTAL_PROJECTS,
+          "from-left"
+        );
+      }
+    };
+
+    el.addEventListener("wheel", handleStageWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleStageWheel);
+  }, [activeIdx, triggerAdvance]);
 
   const isPlaying =
     !userPaused &&
@@ -238,18 +248,18 @@ export default function FeaturedProjectsCarousel() {
       >
         {/* LAYER 1: Live Interactive WebGL2 Cinema Canvas (strictly flagship darkroom photography / video) */}
         <div
+          ref={stageInteractiveRef}
           data-cursor-mode={
             swipeDir === "next"
               ? "swipe-next"
               : swipeDir === "prev"
-              ? "swipe-prev"
-              : "stage"
+                ? "swipe-prev"
+                : "stage"
           }
           onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
           onPointerUp={handleStagePointerUp}
           onPointerCancel={handleStagePointerUp}
-          onWheel={handleStageWheel}
           onClick={() => {
             if (swipeMovedRef.current > 10) return;
             setSelectedProject(activeProject);
@@ -370,34 +380,24 @@ export default function FeaturedProjectsCarousel() {
                   className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[6px] bg-[#222221] text-left shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4EFE9]"
                 >
                   {nextProject.video ? (
-                    <div className="relative flex h-full w-full items-center justify-center bg-[#1c1c1b]">
-                      <img
-                        src={nextProject.image}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-md"
-                      />
-                      <video
-                        src={nextProject.video}
-                        poster={nextProject.image}
-                        crossOrigin="anonymous"
-                        preload="metadata"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        className="relative z-10 h-[92%] w-auto max-w-full rounded-[4px] object-contain shadow-lg transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </div>
+                    <video
+                      src={nextProject.video}
+                      poster={nextProject.image}
+                      crossOrigin="anonymous"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
                   ) : (
                     <img
                       src={nextProject.image}
                       alt={nextProject.title}
-                      className={`h-full w-full object-cover transition-transform duration-[2400ms] ease-out ${
-                        isPlaying
-                          ? "scale-[1.06] group-hover:scale-[1.1]"
-                          : "scale-100 group-hover:scale-[1.05]"
-                      }`}
+                      className={`h-full w-full object-cover transition-transform duration-[2400ms] ease-out ${isPlaying
+                        ? "scale-[1.06] group-hover:scale-[1.1]"
+                        : "scale-100 group-hover:scale-[1.05]"
+                        }`}
                     />
                   )}
 
@@ -471,11 +471,10 @@ export default function FeaturedProjectsCarousel() {
                           )
                         }
                         aria-label={`Switch to ${proj.title}`}
-                        className={`relative pb-1 type-mono-small tabular-nums transition-opacity duration-200 cursor-pointer ${
-                          isCur
-                            ? "text-[#F4EFE9] opacity-100"
-                            : "text-[#F4EFE9]/40 hover:text-[#F4EFE9]/85"
-                        }`}
+                        className={`relative pb-1 type-mono-small tabular-nums transition-opacity duration-200 cursor-pointer ${isCur
+                          ? "text-[#F4EFE9] opacity-100"
+                          : "text-[#F4EFE9]/40 hover:text-[#F4EFE9]/85"
+                          }`}
                       >
                         <span>0{idx + 1}</span>
                         {isCur && (

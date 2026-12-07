@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 interface HeroShaderCanvasProps {
   imageSrc: string;
+  videoSrc?: string;
   alt: string;
 }
 
@@ -93,6 +94,7 @@ const FRAGMENT_SHADER = `
 
 export default function HeroShaderCanvas({
   imageSrc,
+  videoSrc,
   alt,
 }: HeroShaderCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -104,6 +106,9 @@ export default function HeroShaderCanvas({
     ).matches;
     if (prefersReduced) {
       setFallbackMode(true);
+      return;
+    }
+    if (videoSrc) {
       return;
     }
 
@@ -267,7 +272,22 @@ export default function HeroShaderCanvas({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [imageSrc]);
+  }, [imageSrc, videoSrc]);
+
+  if (videoSrc && !fallbackMode) {
+    return (
+      <video
+        src={videoSrc}
+        poster={imageSrc}
+        crossOrigin="anonymous"
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="h-full w-full object-cover opacity-85"
+      />
+    );
+  }
 
   if (fallbackMode) {
     return (

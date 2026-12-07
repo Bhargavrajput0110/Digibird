@@ -78,13 +78,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
 
             <div className="p-6 md:p-10">
-              <div className="relative aspect-[16/10] max-h-[380px] w-full overflow-hidden rounded-[16px] bg-[#2D2D2C] md:max-h-[440px]">
-                <img
-                  src={project.image}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
-                />
+              <div className="overflow-hidden rounded-[16px] bg-[#E9E2D9]">
                 {project.video ? (
                   <video
                     key={project.video}
@@ -96,13 +90,13 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     muted
                     loop
                     playsInline
-                    className="relative z-10 mx-auto h-full w-auto max-w-full object-contain shadow-2xl"
+                    className="aspect-[16/10] max-h-[380px] w-full object-cover md:max-h-[420px]"
                   />
                 ) : (
                   <img
                     src={project.image}
                     alt={project.title}
-                    className="relative z-10 h-full w-full object-cover"
+                    className="aspect-[16/10] max-h-[380px] w-full object-cover md:max-h-[420px]"
                   />
                 )}
               </div>

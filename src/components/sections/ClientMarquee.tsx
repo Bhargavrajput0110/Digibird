@@ -1,4 +1,5 @@
 import { mediaUrl } from "@/lib/media";
+import MaskedHeading from "@/components/ui/MaskedHeading";
 
 interface ClientLogoEntry {
   name: string;
@@ -95,8 +96,44 @@ export default function ClientMarquee() {
     <section
       id="clients"
       aria-label="Client brands"
-      className="marquee-container relative overflow-hidden border-y border-[#464645]/15 bg-[#F4EFE9] py-8 md:py-11"
+      className="marquee-container relative overflow-hidden border-y border-[#464645]/15 bg-[#F4EFE9] pt-8 pb-10 md:pt-12 md:pb-12"
     >
+      {/* Masked video-in-text bridge transitioning cleanly out of the Hero closing aperture */}
+      <div className="container-digibird mb-7 text-center md:mb-10">
+        <p className="type-mono-small mb-3 text-[#464645]/70">
+          01 / brands in flight · 120+ collaborations
+        </p>
+        <MaskedHeading
+          text="GROWING FUTURE BRANDS"
+          tag="h2"
+          mediaType="video"
+          src={mediaUrl("/videos/landing-hero.mp4")}
+          poster={mediaUrl("/posters/landing-hero.jpg")}
+          fillScale={1.22}
+          parallax={26}
+          drift={16}
+          hoverZoom={0.07}
+          brightness={1.08}
+          outline
+          outlineColor="rgba(70, 70, 69, 0.48)"
+          outlineWidth={1.1}
+          spotlight
+          spotlightRadius={190}
+          reveal="rise"
+          trigger="view"
+          duration={1.05}
+          stagger={0.085}
+          align="center"
+          weight={700}
+          tracking={-0.04}
+          lineHeight={0.98}
+          textScale={0.076}
+          minFontSize={30}
+          maxFontSize={108}
+          className="text-[#464645]"
+        />
+      </div>
+
       {/* Left & right cream edge fades */}
       <div
         aria-hidden="true"
