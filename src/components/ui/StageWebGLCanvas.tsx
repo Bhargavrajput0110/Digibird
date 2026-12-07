@@ -562,7 +562,7 @@ export default function StageWebGLCanvas({
       className="relative h-full w-full overflow-hidden bg-[#262625]"
     >
       {videoSrc ? (
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#181817] px-4 pt-[76px] pb-[155px] sm:pb-[165px] lg:px-10 lg:pt-[86px] lg:pb-[74px]">
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#181817] px-4 pt-[84px] pb-[185px] sm:pb-[195px] lg:px-10 lg:pt-[96px] lg:pb-[168px]">
           <img
             src={imageSrc}
             alt=""
