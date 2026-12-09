@@ -16,184 +16,214 @@ import {
   type FieldVideoItem,
 } from "@/data/digibird";
 
-function FieldReelCarousel({
+function FieldReelCard({
+  item,
+  index,
+  isUnmuted,
+  stripVisible,
+  onToggleMute,
+}: {
+  item: FieldVideoItem;
+  index: number;
+  isUnmuted: boolean;
+  stripVisible: boolean;
+  onToggleMute: () => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !isUnmuted;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    if (stripVisible) {
+      const p = v.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } else if (!v.paused) {
+      v.pause();
+    }
+  }, [isUnmuted, stripVisible, item.src]);
+
+  return (
+    <div className="relative aspect-[9/16] w-[196px] flex-none snap-start overflow-hidden rounded-[14px] bg-[#2B2B2A] ring-1 ring-[#F4EFE9]/20 shadow-xl sm:w-[216px] lg:w-[232px]">
+      <video
+        ref={videoRef}
+        src={item.src}
+        poster={item.poster}
+        preload="metadata"
+        autoPlay
+        muted={!isUnmuted}
+        loop
+        playsInline
+        disablePictureInPicture
+        disableRemotePlayback
+        className="h-full w-full object-cover"
+      />
+
+      <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2">
+        <span className="rounded-full bg-[#1F1F1F]/70 px-2.5 py-0.5 type-mono-small text-[10px] tracking-[0.08em] text-[#F4EFE9] backdrop-blur-sm">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleMute();
+          }}
+          aria-label={
+            isUnmuted
+              ? `Mute ${item.label} reel sound`
+              : `Unmute ${item.label} reel sound`
+          }
+          className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#1F1F1F]/75 text-[#F4EFE9] backdrop-blur-sm transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+        >
+          {isUnmuted ? (
+            <Volume2 className="h-3.5 w-3.5" />
+          ) : (
+            <VolumeX className="h-3.5 w-3.5" />
+          )}
+        </button>
+      </div>
+
+      <div className="pointer-events-none absolute right-0 bottom-0 left-0 bg-gradient-to-t from-[#1A1A19]/92 via-[#1A1A19]/45 to-transparent px-3 pt-10 pb-3">
+        <p className="truncate type-mono-small text-[11px] font-medium tracking-[0.04em] text-[#F4EFE9]">
+          {item.label}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FieldReelStrip({
   fieldName,
   videos,
 }: {
   fieldName: string;
   videos: FieldVideoItem[];
 }) {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [muted, setMuted] = useState(true);
-  const dragStartX = useRef<number | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScroll: number;
+  }>({ active: false, startX: 0, startScroll: 0 });
+  const [unmutedIdx, setUnmutedIdx] = useState<number | null>(null);
+  const [stripVisible, setStripVisible] = useState(true);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(videos.length > 4);
 
-  const count = videos.length;
-  const current = videos[activeIdx] ?? videos[0];
-  const nextIdx = (activeIdx + 1) % count;
-  const nextItem = count > 1 ? videos[nextIdx] : null;
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = muted;
-    v.defaultMuted = true;
-    v.playsInline = true;
-    const p = v.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
-  }, [activeIdx, muted, current?.src]);
-
-  const goPrev = () => setActiveIdx((i) => (i - 1 + count) % count);
-  const goNext = () => setActiveIdx((i) => (i + 1) % count);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    dragStartX.current = e.clientX;
+  const syncScrollButtons = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollPrev(el.scrollLeft > 8);
+    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartX.current === null || count <= 1) return;
-    const dx = e.clientX - dragStartX.current;
-    dragStartX.current = null;
-    if (Math.abs(dx) < 32) return;
-    if (dx < 0) goNext();
-    else goPrev();
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    syncScrollButtons();
+    const io = new IntersectionObserver(
+      ([entry]) => setStripVisible(entry.isIntersecting),
+      { threshold: 0.05, rootMargin: "120px 0px" }
+    );
+    io.observe(el);
+    window.addEventListener("resize", syncScrollButtons);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("resize", syncScrollButtons);
+    };
+  }, [videos.length]);
+
+  const scrollStrip = (dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const step = Math.max(240, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
   return (
-    <div
-      onClick={(e) => e.stopPropagation()}
-      className="flex flex-col gap-3.5"
-    >
-      <div className="flex items-center gap-3.5">
-        {/* Active 9:16 Portrait Reel Frame — Swipeable */}
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={() => {
-            dragStartX.current = null;
-          }}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={`${fieldName} portrait reel showcase`}
-          className="relative aspect-[9/16] w-[212px] shrink-0 touch-pan-y select-none overflow-hidden rounded-[16px] bg-[#2B2B2A] ring-1 ring-[#F4EFE9]/20 shadow-2xl sm:w-[232px]"
-        >
-          <video
-            ref={videoRef}
-            key={current.src}
-            src={current.src}
-            poster={current.poster}
-            preload="auto"
-            autoPlay
-            muted={muted}
-            loop
-            playsInline
-            disablePictureInPicture
-            disableRemotePlayback
-            className="h-full w-full object-cover"
-          />
+    <div className="relative" onClick={(e) => e.stopPropagation()}>
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <p className="type-mono-small text-[11px] tracking-[0.08em] text-[#F4EFE9]/70 uppercase">
+          / reel flow · {String(videos.length).padStart(2, "0")}{" "}
+          {videos.length === 1 ? "reel" : "reels"} (9:16 portrait)
+        </p>
 
-          {/* Top badge: reel counter + swipe hint */}
-          <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2">
-            <span className="rounded-full bg-[#1F1F1F]/70 px-2.5 py-0.5 type-mono-small text-[10px] tracking-[0.08em] text-[#F4EFE9] backdrop-blur-sm">
-              {String(activeIdx + 1).padStart(2, "0")} /{" "}
-              {String(count).padStart(2, "0")}
-            </span>
-
+        {(canScrollPrev || canScrollNext) && (
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setMuted((m) => !m)}
-              aria-label={muted ? "Unmute reel sound" : "Mute reel sound"}
-              className="pointer-events-auto inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#1F1F1F]/75 text-[#F4EFE9] backdrop-blur-sm transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+              onClick={() => scrollStrip(-1)}
+              disabled={!canScrollPrev}
+              aria-label={`Scroll ${fieldName} reels left`}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#F4EFE9]/35 bg-[#3A3A39] text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
             >
-              {muted ? (
-                <VolumeX className="h-3.5 w-3.5" />
-              ) : (
-                <Volume2 className="h-3.5 w-3.5" />
-              )}
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollStrip(1)}
+              disabled={!canScrollNext}
+              aria-label={`Scroll ${fieldName} reels right`}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#F4EFE9]/35 bg-[#3A3A39] text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-
-          {/* Bottom gradient + active reel brand label & swipe nav */}
-          <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-[#1A1A19]/92 via-[#1A1A19]/50 to-transparent px-3 pt-8 pb-3">
-            <p className="truncate type-mono-small text-[11px] font-medium tracking-[0.04em] text-[#F4EFE9]">
-              {current.label}
-            </p>
-            {count > 1 && (
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="type-mono-small text-[9.5px] tracking-[0.08em] text-[#F4EFE9]/65 uppercase">
-                  Swipe reel
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={goPrev}
-                    aria-label="Previous reel"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#F4EFE9]/35 bg-[#1F1F1F]/60 text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    aria-label="Next reel"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#F4EFE9]/35 bg-[#1F1F1F]/60 text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
-                  >
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Next Portrait Reel Peek Card (clickable to jump) */}
-        {nextItem && (
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label={`Play next reel: ${nextItem.label}`}
-            className="group/peek relative hidden aspect-[9/16] w-[112px] shrink-0 overflow-hidden rounded-[12px] bg-[#2B2B2A] opacity-70 ring-1 ring-[#F4EFE9]/15 transition-all duration-300 hover:opacity-100 hover:-translate-y-0.5 cursor-pointer sm:block"
-          >
-            <img
-              src={nextItem.poster}
-              alt={nextItem.label}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover/peek:scale-105"
-            />
-            <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#1A1A19]/90 via-[#1A1A19]/25 to-transparent p-2.5 text-left">
-              <span className="type-mono-small text-[9px] tracking-[0.08em] text-[#F4EFE9]/70 uppercase">
-                Next →
-              </span>
-              <span className="mt-0.5 line-clamp-2 type-mono-small text-[10px] text-[#F4EFE9]">
-                {nextItem.label}
-              </span>
-            </div>
-          </button>
         )}
       </div>
 
-      {/* Direct Video Flow Selector Pills */}
-      {count > 1 && (
-        <div className="flex flex-wrap gap-1.5">
-          {videos.map((v, idx) => {
-            const active = idx === activeIdx;
-            return (
-              <button
-                key={`${v.label}-${idx}`}
-                type="button"
-                onClick={() => setActiveIdx(idx)}
-                className={`min-h-[30px] rounded-full border px-3 py-1 type-mono-small text-[10.5px] transition-colors cursor-pointer ${
-                  active
-                    ? "border-[#F4EFE9] bg-[#F4EFE9] text-[#464645]"
-                    : "border-[#F4EFE9]/25 text-[#F4EFE9]/75 hover:border-[#F4EFE9]/60 hover:text-[#F4EFE9]"
-                }`}
-              >
-                {String(idx + 1).padStart(2, "0")} · {v.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <div
+        ref={scrollerRef}
+        onScroll={syncScrollButtons}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse") return;
+          const el = scrollerRef.current;
+          if (!el) return;
+          dragRef.current = {
+            active: true,
+            startX: e.clientX,
+            startScroll: el.scrollLeft,
+          };
+        }}
+        onPointerMove={(e) => {
+          if (!dragRef.current.active) return;
+          const el = scrollerRef.current;
+          if (!el) return;
+          const dx = e.clientX - dragRef.current.startX;
+          if (Math.abs(dx) > 6) {
+            el.scrollLeft = dragRef.current.startScroll - dx;
+          }
+        }}
+        onPointerUp={() => {
+          dragRef.current.active = false;
+        }}
+        onPointerCancel={() => {
+          dragRef.current.active = false;
+        }}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={`${fieldName} portrait reels`}
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 select-none cursor-grab active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {videos.map((v, idx) => (
+          <FieldReelCard
+            key={`${v.src}-${idx}`}
+            item={v}
+            index={idx}
+            isUnmuted={unmutedIdx === idx}
+            stripVisible={stripVisible}
+            onToggleMute={() =>
+              setUnmutedIdx((prev) => (prev === idx ? null : idx))
+            }
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -312,47 +342,47 @@ export default function FieldsSection() {
                       }}
                       className="overflow-hidden"
                     >
-                      <div className="grid grid-cols-1 items-center gap-6 border-t border-[#F4EFE9]/15 px-4 pt-6 pb-8 md:grid-cols-12 md:gap-8 md:px-6 md:pt-7 md:pb-9">
-                        <div className="md:col-span-5">
-                          <FieldReelCarousel
-                            fieldName={field.name}
-                            videos={field.videos}
-                          />
+                      <div className="space-y-6 border-t border-[#F4EFE9]/15 px-4 pt-5 pb-8 md:px-6 md:pt-6 md:pb-9">
+                        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:items-center lg:gap-6">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8 lg:gap-6">
+                            <div>
+                              <p className="type-mono-small text-[#F4EFE9]/75">
+                                / notable work
+                              </p>
+                              <p className="type-body mt-1 text-[#F4EFE9]">
+                                {field.sampleClients}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="type-mono-small text-[#F4EFE9]/75">
+                                / creative focus
+                              </p>
+                              <p className="type-body mt-1 text-[#F4EFE9]/85">
+                                {field.focus}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
+                            <Link
+                              href={`/work?field=${field.slug}`}
+                              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#F4EFE9] px-5 type-nav text-[#464645] transition-colors hover:bg-[#E9E2D9]"
+                            >
+                              View field work →
+                            </Link>
+                            <Link
+                              href={`/work/${field.featuredProjectSlug}`}
+                              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#F4EFE9]/40 px-5 type-nav text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645]"
+                            >
+                              Read case study
+                            </Link>
+                          </div>
                         </div>
 
-                        <div className="space-y-4 md:col-span-4">
-                          <div>
-                            <p className="type-mono-small text-[#F4EFE9]/75">
-                              / notable work
-                            </p>
-                            <p className="type-body mt-1 text-[#F4EFE9]">
-                              {field.sampleClients}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="type-mono-small text-[#F4EFE9]/75">
-                              / creative focus
-                            </p>
-                            <p className="type-body mt-1 text-[#F4EFE9]/85">
-                              {field.focus}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-3 md:col-span-3 md:flex-col md:items-end">
-                          <Link
-                            href={`/work?field=${field.slug}`}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#F4EFE9] px-5 type-nav text-[#464645] transition-colors hover:bg-[#E9E2D9]"
-                          >
-                            View field work →
-                          </Link>
-                          <Link
-                            href={`/work/${field.featuredProjectSlug}`}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#F4EFE9]/40 px-5 type-nav text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645]"
-                          >
-                            Read case study
-                          </Link>
-                        </div>
+                        <FieldReelStrip
+                          fieldName={field.name}
+                          videos={field.videos}
+                        />
                       </div>
                     </motion.div>
                   )}
