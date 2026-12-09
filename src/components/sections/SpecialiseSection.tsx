@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SERVICES_LIST, SPECIALISE_HEADER } from "@/data/digibird";
 import { RevealBlock } from "@/components/ui/RevealText";
-import ParallaxFrame from "@/components/ui/ParallaxFrame";
 import { mediaUrl } from "@/lib/media";
 
-// Multi-frame contact sheet sequence per discipline for interactive pointer timeline scrubbing
+// Multi-frame contact sheet sequence per discipline with gentle auto-carousel + manual hover scrub
 const SERVICE_REEL_FRAMES: Record<string, string[]> = {
   strategy: [
     mediaUrl("/images/service-strategy.webp"),
@@ -45,6 +44,15 @@ function ServiceMediaScrubber({
   const [scrubProgress, setScrubProgress] = useState(0);
   const [frameIndex, setFrameIndex] = useState(0);
 
+  useEffect(() => {
+    if (hovering || frames.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const idTimer = window.setInterval(() => {
+      setFrameIndex((prev) => (prev + 1) % frames.length);
+    }, 3400);
+    return () => window.clearInterval(idTimer);
+  }, [hovering, frames.length]);
+
   const handleMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(
@@ -63,41 +71,45 @@ function ServiceMediaScrubber({
       onMouseMove={handleMove}
       onMouseLeave={() => {
         setHovering(false);
-        setFrameIndex(0);
         setScrubProgress(0);
       }}
       className="relative block aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-[#E9E2D9] ring-1 ring-[#464645]/10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
     >
-      {hovering ? (
-        <div className="relative h-full w-full">
-          {frames.map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt={`${title} studio frame ${i + 1}`}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${i === frameIndex ? "opacity-100 scale-[1.03]" : "opacity-0"
-                }`}
-            />
-          ))}
-        </div>
-      ) : (
-        <ParallaxFrame
-          src={fallbackSrc}
-          alt={`${title} visual showcase`}
-        />
-      )}
+      <div className="relative h-full w-full">
+        {frames.map((src, i) => (
+          <img
+            key={src}
+            src={src}
+            alt={`${title} studio frame ${i + 1}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${
+              i === frameIndex ? "opacity-100 scale-[1.02]" : "opacity-0 scale-100"
+            }`}
+          />
+        ))}
+      </div>
 
-      {/* Subtle cinema scrubber hairline at bottom of frame during hover */}
+      {/* Subtle carousel / scrub indicator dots */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute right-3 bottom-3 left-3 h-[2px] overflow-hidden rounded-full bg-[#F4EFE9]/30 transition-opacity duration-200 ${hovering ? "opacity-100" : "opacity-0"
-          }`}
+        className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center gap-1.5"
       >
-        <div
-          style={{ width: `${Math.max(12, Math.round(scrubProgress * 100))}%` }}
-          className="h-full bg-[#F4EFE9] transition-[width] duration-75"
-        />
+        {frames.map((_, i) => (
+          <span
+            key={i}
+            className={`h-[2.5px] flex-1 rounded-full transition-all duration-300 ${
+              i === frameIndex ? "bg-[#F4EFE9]" : "bg-[#F4EFE9]/35"
+            }`}
+          />
+        ))}
       </div>
+
+      {hovering && (
+        <div
+          aria-hidden="true"
+          style={{ width: `${Math.max(12, Math.round(scrubProgress * 100))}%` }}
+          className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-[#F4EFE9] transition-[width] duration-75"
+        />
+      )}
     </Link>
   );
 }

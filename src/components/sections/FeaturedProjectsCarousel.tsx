@@ -383,7 +383,7 @@ export default function FeaturedProjectsCarousel() {
                     <video
                       src={nextProject.video}
                       poster={nextProject.image}
-                      crossOrigin="anonymous"
+                      preload="metadata"
                       autoPlay
                       muted
                       loop
@@ -457,7 +457,7 @@ export default function FeaturedProjectsCarousel() {
 
               <div className="flex flex-wrap items-center gap-5 border-t border-[#F4EFE9]/15 pt-3 lg:justify-end">
                 {/* Editorial Index Switcher */}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {FEATURED_PROJECTS.map((proj, idx) => {
                     const isCur = idx === activeIdx;
                     return (
@@ -476,7 +476,7 @@ export default function FeaturedProjectsCarousel() {
                           : "text-[#F4EFE9]/40 hover:text-[#F4EFE9]/85"
                           }`}
                       >
-                        <span>0{idx + 1}</span>
+                        <span>{String(idx + 1).padStart(2, "0")}</span>
                         {isCur && (
                           <motion.span
                             layoutId="active-work-bar"

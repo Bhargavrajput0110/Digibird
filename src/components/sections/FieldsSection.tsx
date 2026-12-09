@@ -1,10 +1,202 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { FIELDS_HEADER, FIELDS_LIST } from "@/data/digibird";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import {
+  FIELDS_HEADER,
+  FIELDS_LIST,
+  type FieldVideoItem,
+} from "@/data/digibird";
+
+function FieldReelCarousel({
+  fieldName,
+  videos,
+}: {
+  fieldName: string;
+  videos: FieldVideoItem[];
+}) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const dragStartX = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const count = videos.length;
+  const current = videos[activeIdx] ?? videos[0];
+  const nextIdx = (activeIdx + 1) % count;
+  const nextItem = count > 1 ? videos[nextIdx] : null;
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = muted;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    const p = v.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }, [activeIdx, muted, current?.src]);
+
+  const goPrev = () => setActiveIdx((i) => (i - 1 + count) % count);
+  const goNext = () => setActiveIdx((i) => (i + 1) % count);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragStartX.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null || count <= 1) return;
+    const dx = e.clientX - dragStartX.current;
+    dragStartX.current = null;
+    if (Math.abs(dx) < 32) return;
+    if (dx < 0) goNext();
+    else goPrev();
+  };
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="flex flex-col gap-3.5"
+    >
+      <div className="flex items-center gap-3.5">
+        {/* Active 9:16 Portrait Reel Frame — Swipeable */}
+        <div
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            dragStartX.current = null;
+          }}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={`${fieldName} portrait reel showcase`}
+          className="relative aspect-[9/16] w-[212px] shrink-0 touch-pan-y select-none overflow-hidden rounded-[16px] bg-[#2B2B2A] ring-1 ring-[#F4EFE9]/20 shadow-2xl sm:w-[232px]"
+        >
+          <video
+            ref={videoRef}
+            key={current.src}
+            src={current.src}
+            poster={current.poster}
+            preload="auto"
+            autoPlay
+            muted={muted}
+            loop
+            playsInline
+            disablePictureInPicture
+            disableRemotePlayback
+            className="h-full w-full object-cover"
+          />
+
+          {/* Top badge: reel counter + swipe hint */}
+          <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2">
+            <span className="rounded-full bg-[#1F1F1F]/70 px-2.5 py-0.5 type-mono-small text-[10px] tracking-[0.08em] text-[#F4EFE9] backdrop-blur-sm">
+              {String(activeIdx + 1).padStart(2, "0")} /{" "}
+              {String(count).padStart(2, "0")}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setMuted((m) => !m)}
+              aria-label={muted ? "Unmute reel sound" : "Mute reel sound"}
+              className="pointer-events-auto inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#1F1F1F]/75 text-[#F4EFE9] backdrop-blur-sm transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+            >
+              {muted ? (
+                <VolumeX className="h-3.5 w-3.5" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </div>
+
+          {/* Bottom gradient + active reel brand label & swipe nav */}
+          <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-[#1A1A19]/92 via-[#1A1A19]/50 to-transparent px-3 pt-8 pb-3">
+            <p className="truncate type-mono-small text-[11px] font-medium tracking-[0.04em] text-[#F4EFE9]">
+              {current.label}
+            </p>
+            {count > 1 && (
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="type-mono-small text-[9.5px] tracking-[0.08em] text-[#F4EFE9]/65 uppercase">
+                  Swipe reel
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    aria-label="Previous reel"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#F4EFE9]/35 bg-[#1F1F1F]/60 text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    aria-label="Next reel"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#F4EFE9]/35 bg-[#1F1F1F]/60 text-[#F4EFE9] transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Next Portrait Reel Peek Card (clickable to jump) */}
+        {nextItem && (
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label={`Play next reel: ${nextItem.label}`}
+            className="group/peek relative hidden aspect-[9/16] w-[112px] shrink-0 overflow-hidden rounded-[12px] bg-[#2B2B2A] opacity-70 ring-1 ring-[#F4EFE9]/15 transition-all duration-300 hover:opacity-100 hover:-translate-y-0.5 cursor-pointer sm:block"
+          >
+            <img
+              src={nextItem.poster}
+              alt={nextItem.label}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover/peek:scale-105"
+            />
+            <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#1A1A19]/90 via-[#1A1A19]/25 to-transparent p-2.5 text-left">
+              <span className="type-mono-small text-[9px] tracking-[0.08em] text-[#F4EFE9]/70 uppercase">
+                Next →
+              </span>
+              <span className="mt-0.5 line-clamp-2 type-mono-small text-[10px] text-[#F4EFE9]">
+                {nextItem.label}
+              </span>
+            </div>
+          </button>
+        )}
+      </div>
+
+      {/* Direct Video Flow Selector Pills */}
+      {count > 1 && (
+        <div className="flex flex-wrap gap-1.5">
+          {videos.map((v, idx) => {
+            const active = idx === activeIdx;
+            return (
+              <button
+                key={`${v.label}-${idx}`}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                className={`min-h-[30px] rounded-full border px-3 py-1 type-mono-small text-[10.5px] transition-colors cursor-pointer ${
+                  active
+                    ? "border-[#F4EFE9] bg-[#F4EFE9] text-[#464645]"
+                    : "border-[#F4EFE9]/25 text-[#F4EFE9]/75 hover:border-[#F4EFE9]/60 hover:text-[#F4EFE9]"
+                }`}
+              >
+                {String(idx + 1).padStart(2, "0")} · {v.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function FieldsSection() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
@@ -121,30 +313,14 @@ export default function FieldsSection() {
                       className="overflow-hidden"
                     >
                       <div className="grid grid-cols-1 items-center gap-6 border-t border-[#F4EFE9]/15 px-4 pt-6 pb-8 md:grid-cols-12 md:gap-8 md:px-6 md:pt-7 md:pb-9">
-                        <div className="md:col-span-4">
-                          <div className="overflow-hidden rounded-[12px] bg-[#3A3A39] ring-1 ring-[#F4EFE9]/15">
-                            {field.previewVideo ? (
-                              <video
-                                src={field.previewVideo}
-                                poster={field.previewImage}
-                                crossOrigin="anonymous"
-                                autoPlay
-                                muted
-                                loop
-                                playsInline
-                                className="aspect-[16/10] w-full object-cover"
-                              />
-                            ) : (
-                              <img
-                                src={field.previewImage}
-                                alt={`${field.name} creative showcase`}
-                                className="aspect-[16/10] w-full object-cover"
-                              />
-                            )}
-                          </div>
+                        <div className="md:col-span-5">
+                          <FieldReelCarousel
+                            fieldName={field.name}
+                            videos={field.videos}
+                          />
                         </div>
 
-                        <div className="space-y-4 md:col-span-5">
+                        <div className="space-y-4 md:col-span-4">
                           <div>
                             <p className="type-mono-small text-[#F4EFE9]/75">
                               / notable work

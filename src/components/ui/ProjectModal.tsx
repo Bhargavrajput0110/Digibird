@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { ProjectItem } from "@/data/digibird";
 import MagneticButton from "@/components/ui/MagneticButton";
 
@@ -13,6 +13,27 @@ interface ProjectModalProps {
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const modalCardRef = useRef<HTMLDivElement | null>(null);
+  const [reelIdx, setReelIdx] = useState(0);
+
+  const reels = useMemo(() => {
+    if (!project) return [];
+    const videoFrames = project.gallery.filter((g) => Boolean(g.video));
+    if (videoFrames.length > 0) return videoFrames;
+    if (project.video) {
+      return [
+        {
+          image: project.image,
+          video: project.video,
+          caption: `01 / Featured campaign reel (${project.title})`,
+        },
+      ];
+    }
+    return [];
+  }, [project]);
+
+  useEffect(() => {
+    setReelIdx(0);
+  }, [project?.id]);
 
   useEffect(() => {
     if (!project) return;
@@ -78,28 +99,88 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
 
             <div className="p-6 md:p-10">
-              <div className="overflow-hidden rounded-[16px] bg-[#E9E2D9]">
-                {project.video ? (
-                  <video
-                    key={project.video}
-                    src={project.video}
-                    poster={project.image}
-                    crossOrigin="anonymous"
-                    controls
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="aspect-[16/10] max-h-[380px] w-full object-cover md:max-h-[420px]"
-                  />
-                ) : (
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="aspect-[16/10] max-h-[380px] w-full object-cover md:max-h-[420px]"
-                  />
-                )}
-              </div>
+              {(() => {
+                const activeReel = reels[reelIdx];
+                return (
+                  <div className="space-y-3">
+                    <div className="relative flex items-center justify-center overflow-hidden rounded-[16px] bg-[#2B2B2A] py-4 ring-1 ring-[#464645]/15">
+                      {activeReel?.video ? (
+                        <video
+                          key={activeReel.video}
+                          src={activeReel.video}
+                          poster={activeReel.image}
+                          preload="metadata"
+                          controls
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="aspect-[9/16] max-h-[420px] rounded-[12px] object-cover shadow-xl"
+                        />
+                      ) : (
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          className="aspect-[16/10] max-h-[380px] w-full object-cover md:max-h-[420px]"
+                        />
+                      )}
+
+                      {reels.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReelIdx(
+                                (i) => (i - 1 + reels.length) % reels.length
+                              )
+                            }
+                            aria-label="Previous client reel"
+                            className="absolute left-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F4EFE9]/30 bg-[#1F1F1F]/70 text-[#F4EFE9] backdrop-blur-sm transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReelIdx((i) => (i + 1) % reels.length)
+                            }
+                            aria-label="Next client reel"
+                            className="absolute right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F4EFE9]/30 bg-[#1F1F1F]/70 text-[#F4EFE9] backdrop-blur-sm transition-colors hover:bg-[#F4EFE9] hover:text-[#464645] cursor-pointer"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    {reels.length > 0 && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="type-mono-small text-[#464645]/75">
+                          {activeReel?.caption}
+                        </span>
+                        {reels.length > 1 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {reels.map((r, idx) => (
+                              <button
+                                key={r.video ?? idx}
+                                type="button"
+                                onClick={() => setReelIdx(idx)}
+                                className={`min-h-[30px] rounded-full border px-3 py-0.5 type-mono-small text-[11px] transition-colors cursor-pointer ${
+                                  idx === reelIdx
+                                    ? "border-[#464645] bg-[#464645] text-[#F4EFE9]"
+                                    : "border-[#464645]/25 text-[#464645]/75 hover:border-[#464645]"
+                                }`}
+                              >
+                                Reel {String(idx + 1).padStart(2, "0")}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
                 <div className="md:col-span-7">

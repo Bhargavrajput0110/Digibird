@@ -7,6 +7,7 @@ export interface NavItem {
 
 export interface ProjectGalleryFrame {
   image: string;
+  video?: string;
   caption: string;
 }
 
@@ -29,6 +30,12 @@ export interface ProjectItem {
   gallery: ProjectGalleryFrame[];
 }
 
+export interface FieldVideoItem {
+  label: string;
+  src: string;
+  poster: string;
+}
+
 export interface FieldItem {
   index: string;
   name: string;
@@ -38,6 +45,7 @@ export interface FieldItem {
   focus: string;
   previewImage: string;
   previewVideo?: string;
+  videos: FieldVideoItem[];
   featuredProjectSlug: string;
 }
 
@@ -121,11 +129,23 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     gallery: [
       {
         image: "/posters/stogus-coffee.jpg",
-        caption: "01 / Iced pour-over commercial key frame & glassware framing",
+        video: "/videos/stogus-coffee.mp4",
+        caption: "01 / Signature iced pour-over campaign reel",
       },
       {
         image: "/posters/stogus-founder.jpg",
-        caption: "02 / Espresso machine calibration & founder craft storytelling",
+        video: "/videos/stogus-founder.mp4",
+        caption: "02 / Espresso calibration & founder craft reel",
+      },
+      {
+        image: "/posters/stogus-lvp.jpg",
+        video: "/videos/stogus-lvp.mp4",
+        caption: "03 / Anita Dongre × Stogus pop-up brew showcase reel",
+      },
+      {
+        image: "/posters/stogus-pour-04.jpg",
+        video: "/videos/stogus-pour-04.mp4",
+        caption: "04 / Barista craft & seasonal cafe beverage reel",
       },
     ],
   },
@@ -158,16 +178,19 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     galleryCaption: "FMCG campaign films & heritage spice visual direction",
     gallery: [
       {
-        image: "/images/project-spyran.webp",
-        caption: "01 / Whole spice provenance & tactile packaging composition",
-      },
-      {
         image: "/posters/spyran-masala.jpg",
-        caption: "02 / Warm golden-hour chai narrative & emotional storytelling",
+        video: "/videos/spyran-masala.mp4",
+        caption: "01 / Golden-hour chai narrative & kitchen ritual reel",
       },
       {
-        image: "/posters/spyran-masala-2.jpg",
-        caption: "03 / Kitchen ritual close-up & flavour-first framing",
+        image: "/posters/spyran-reel-15.jpg",
+        video: "/videos/spyran-reel-15.mp4",
+        caption: "02 / Heritage spice campaign storytelling reel",
+      },
+      {
+        image: "/posters/spyran-reel-16.jpg",
+        video: "/videos/spyran-reel-16.mp4",
+        caption: "03 / Product flavour craft & retail showcase reel",
       },
     ],
   },
@@ -201,11 +224,18 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     gallery: [
       {
         image: "/posters/raamah-group.jpg",
-        caption: "01 / High-rise slab walkthrough & Vadodara skyline framing",
+        video: "/videos/raamah-group.mp4",
+        caption: "01 / High-rise slab walkthrough & skyline framing reel",
       },
       {
         image: "/posters/raamah-construction.jpg",
-        caption: "02 / Architectural linework reveal & landmark identity",
+        video: "/videos/raamah-construction.mp4",
+        caption: "02 / Architectural structural linework & facade reel",
+      },
+      {
+        image: "/posters/raamah-reel-13.jpg",
+        video: "/videos/raamah-reel-13.mp4",
+        caption: "03 / Residential walkthrough & project spotlight reel",
       },
     ],
   },
@@ -239,11 +269,13 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     gallery: [
       {
         image: "/posters/basalt-paradise.jpg",
-        caption: "01 / Dusk bonfire mood study & winter retreat framing",
+        video: "/videos/basalt-paradise.mp4",
+        caption: "01 / Dusk bonfire mood study & winter retreat reel",
       },
       {
-        image: "/posters/basalt-paradise-2.jpg",
-        caption: "02 / Golden evening resort atmosphere & guest pacing",
+        image: "/posters/basalt-getaway.jpg",
+        video: "/videos/basalt-getaway.mp4",
+        caption: "02 / Aerial basalt courtyard & poolside getaway reel",
       },
     ],
   },
@@ -276,12 +308,14 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     galleryCaption: "Engineering transparency & residential build films",
     gallery: [
       {
-        image: "/posters/anmol-residences.jpg",
-        caption: "01 / Project engineer site review & floor-plan walkthrough",
+        image: "/posters/anmol-construction.jpg",
+        video: "/videos/anmol-construction.mp4",
+        caption: "01 / Raw concrete machinery texture & site reel",
       },
       {
-        image: "/posters/anmol-construction.jpg",
-        caption: "02 / Raw concrete machinery texture & branded closing slate",
+        image: "/posters/anmol-residences.jpg",
+        video: "/videos/anmol-residences.mp4",
+        caption: "02 / Project engineer site review & walkthrough reel",
       },
     ],
   },
@@ -315,11 +349,208 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     gallery: [
       {
         image: "/posters/dlore-fashion.jpg",
-        caption: "01 / Studio lookbook direction & monochrome lighting test",
+        video: "/videos/dlore-fashion.mp4",
+        caption: "01 / Studio lookbook direction & monochrome lighting reel",
       },
       {
-        image: "/posters/dlore-fashion-2.jpg",
-        caption: "02 / Editorial title slate & D'lore brand mark reveal",
+        image: "/posters/dlore-launch-event.jpg",
+        video: "/videos/dlore-launch-event.mp4",
+        caption: "02 / D'lore grand launch red-carpet event reel",
+      },
+      {
+        image: "/posters/fashion-bts.jpg",
+        video: "/videos/fashion-bts.mp4",
+        caption: "03 / Behind-the-scenes production choreography reel",
+      },
+    ],
+  },
+  {
+    id: "vnf-navratri",
+    slug: "vnf-navratri",
+    title: "VNF",
+    category: "EVENTS",
+    tags: ["REELS", "SHOOTS", "PR"],
+    image: "/posters/credai-navratri.jpg",
+    video: "/videos/credai-navratri.mp4",
+    year: "2026",
+    clientType: "Vadodara Navratri Festival",
+    summary:
+      "High-energy cultural festival films, crowd choreography captures, and same-day vertical highlights built for Vadodara Navratri Festival.",
+    challenge:
+      "Capturing nine nights of scale, lighting, and traditional devotion in real time without losing sharpness or festive pacing across feeds.",
+    approach:
+      "Our on-ground crew delivered rapid-turnaround reels each night mixing sweeping crowd elevation shots with rhythmic cuts synced to live garba beats.",
+    deliverables: [
+      "Daily same-night festival highlight reels",
+      "Drone & crowd energy social storytelling",
+      "Sponsor & partner brand visibility edits",
+    ],
+    metrics: [
+      { label: "FESTIVAL REELS", value: "35+" },
+      { label: "NIGHTS COVERED", value: "9" },
+      { label: "CAMPAIGN REACH", value: "2.4M+" },
+    ],
+    galleryCaption: "Vadodara Navratri Festival celebration films & night edits",
+    gallery: [
+      {
+        image: "/posters/credai-navratri.jpg",
+        video: "/videos/credai-navratri.mp4",
+        caption: "01 / Main arena garba celebration & stage highlight reel",
+      },
+    ],
+  },
+  {
+    id: "vadodara-marathon",
+    slug: "vadodara-marathon",
+    title: "VADODARA MARATHON",
+    category: "EVENTS",
+    tags: ["SHOOTS", "SOCIAL", "BRANDING"],
+    image: "/posters/mg-vadodara-marathon.jpg",
+    video: "/videos/mg-vadodara-marathon.mp4",
+    year: "2026",
+    clientType: "City Endurance Event & Expo",
+    summary:
+      "Pre-race kit expo storytelling, dawn runner portraits, and city-wide momentum campaigns for MG Vadodara Marathon.",
+    challenge:
+      "Keeping runner excitement rising from kit pickup through race morning across tens of thousands of participants and civic partners.",
+    approach:
+      "We built crisp vertical recaps tracking kit expo buzz, volunteer readiness, and race-day energy with clean motion titles.",
+    deliverables: [
+      "Kit expo & pre-race hype reel series",
+      "Civic community & sponsor coverage",
+      "Real-time social feed & story engine",
+    ],
+    metrics: [
+      { label: "EVENT REELS", value: "22+" },
+      { label: "RUNNER VIEWS", value: "1.6M+" },
+      { label: "SAME-DAY EDITS", value: "100%" },
+    ],
+    galleryCaption: "MG Vadodara Marathon expo & race-week storytelling",
+    gallery: [
+      {
+        image: "/posters/mg-vadodara-marathon.jpg",
+        video: "/videos/mg-vadodara-marathon.mp4",
+        caption: "01 / Kit expo walkthrough & marathon momentum reel",
+      },
+    ],
+  },
+  {
+    id: "fairfield-by-marriott",
+    slug: "fairfield-by-marriott",
+    title: "FAIRFIELD BY MARRIOTT",
+    category: "HOSPITALITY",
+    tags: ["SHOOTS", "SOCIAL", "STRATEGY"],
+    image: "/posters/fairfield-marriott.jpg",
+    video: "/videos/fairfield-marriott.mp4",
+    year: "2026",
+    clientType: "Global Business & Lifestyle Hotel",
+    summary:
+      "Refined hospitality vignettes, Sunday brunch showcases, and architectural exterior films crafted for Fairfield by Marriott Vadodara.",
+    challenge:
+      "Translating global Marriott hospitality standards into warm, locally resonant dining and staycation reels for city guests.",
+    approach:
+      "Clean daylight architectural pan shots paired with appetite-forward culinary sequences and understated typographic pacing.",
+    deliverables: [
+      "Culinary brunch & dining campaign reels",
+      "Architectural facade & suite showcase films",
+      "Monthly hospitality content calendar",
+    ],
+    metrics: [
+      { label: "DINING COVERS", value: "+140%" },
+      { label: "BRAND REELS", value: "30+" },
+      { label: "ENGAGEMENT LIFT", value: "2.9x" },
+    ],
+    galleryCaption: "Marriott hospitality, dining & architectural vignettes",
+    gallery: [
+      {
+        image: "/posters/fairfield-marriott.jpg",
+        video: "/videos/fairfield-marriott.mp4",
+        caption: "01 / Signature hospitality stay & culinary experience reel",
+      },
+      {
+        image: "/posters/fairfield-exterior.jpg",
+        video: "/videos/fairfield-exterior.mp4",
+        caption: "02 / Property exterior elevation & arrival showcase reel",
+      },
+    ],
+  },
+  {
+    id: "lakshmi-vilas-palace",
+    slug: "lakshmi-vilas-palace",
+    title: "LVP",
+    category: "HOSPITALITY",
+    tags: ["SHOOTS", "REELS", "PR"],
+    image: "/posters/laxmi-vilas-palace.jpg",
+    video: "/videos/laxmi-vilas-palace.mp4",
+    year: "2026",
+    clientType: "Royal Heritage Landmark & Events",
+    summary:
+      "Royal architectural storytelling, heritage celebration coverage, and revered festive processions filmed at Lakshmi Vilas Palace (LVP).",
+    challenge:
+      "Honouring the grandeur of Vadodara's iconic royal palace with poise, restraint, and cinema-grade lighting across public and private events.",
+    approach:
+      "We framed sweeping chandelier halls, durbar craftsmanship, and festive rituals with slow-tempo motion and respectful sound design.",
+    deliverables: [
+      "Royal heritage festival & visarjan films",
+      "Palace architecture & event highlight reels",
+      "Editorial digital storytelling & curation",
+    ],
+    metrics: [
+      { label: "HERITAGE REELS", value: "25+" },
+      { label: "ORGANIC REACH", value: "3.1M+" },
+      { label: "SAVE RATE", value: "4.5x" },
+    ],
+    galleryCaption: "Lakshmi Vilas Palace heritage festivals & royal visuals",
+    gallery: [
+      {
+        image: "/posters/laxmi-vilas-palace.jpg",
+        video: "/videos/laxmi-vilas-palace.mp4",
+        caption: "01 / Royal courtyard celebration & palace evening reel",
+      },
+      {
+        image: "/posters/lvp-visarjan.jpg",
+        video: "/videos/lvp-visarjan.mp4",
+        caption: "02 / LVP Durbar hall chandelier & Ganesh Visarjan reel",
+      },
+    ],
+  },
+  {
+    id: "taste-of-vadodara",
+    slug: "taste-of-vadodara",
+    title: "TASTE OF VADODARA",
+    category: "EVENTS",
+    tags: ["SHOOTS", "REELS", "PR"],
+    image: "/posters/taste-of-vadodara.jpg",
+    video: "/videos/taste-of-vadodara.mp4",
+    year: "2026",
+    clientType: "City Food & Music Festival",
+    summary:
+      "Live concert stage energy, culinary stall stories, and crowd atmosphere reels uniting food lovers and music fans at Taste of Vadodara (TOV).",
+    challenge:
+      "Capturing simultaneous live concerts, food artisans, and packed evening grounds in punchy vertical stories that drive ticket sales.",
+    approach:
+      "Multi-camera live performance coverage interwoven with crowd reaction moments and rapid edit cuts tuned for peak social discovery.",
+    deliverables: [
+      "Live concert & headliner recap reels",
+      "Festival food, crowd & stage coverage",
+      "Artist teaser & ticket promo campaigns",
+    ],
+    metrics: [
+      { label: "FESTIVAL REELS", value: "40+" },
+      { label: "LIVE FOOTFALL", value: "50K+" },
+      { label: "SOCIAL REACH", value: "1.9M+" },
+    ],
+    galleryCaption: "TOV live concert stage & culinary festival coverage",
+    gallery: [
+      {
+        image: "/posters/taste-of-vadodara.jpg",
+        video: "/videos/taste-of-vadodara.mp4",
+        caption: "01 / Live festival stage setup & crowd concert energy reel",
+      },
+      {
+        image: "/posters/jp-gopal-maro.jpg",
+        video: "/videos/jp-gopal-maro.mp4",
+        caption: "02 / Artist music release & live stage spotlight reel",
       },
     ],
   },
@@ -333,6 +564,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = RAW_FEATURED_PROJECTS.map(
     gallery: project.gallery.map((frame) => ({
       ...frame,
       image: mediaUrl(frame.image),
+      video: frame.video ? mediaUrl(frame.video) : undefined,
     })),
   })
 );
@@ -355,89 +587,258 @@ const RAW_FIELDS_LIST: FieldItem[] = [
   {
     index: "01",
     name: "Events",
-    description: "MG Vadodara Marathon · CREDAI Navratri · Stogus & D'lore",
+    description:
+      "Vadodara Navratri Festival · MG Vadodara Marathon · Taste of Vadodara · D'lore Launch",
     slug: "events",
-    sampleClients: "MG Vadodara Marathon, CREDAI Vadodara Navratri, Stogus Coffee & D'lore",
-    focus: "Drone celebration films, expo coverage, same-day reels & event identity",
+    sampleClients:
+      "Vadodara Navratri Festival, MG Vadodara Marathon, Taste of Vadodara, D'lore Launch",
+    focus:
+      "Content creation, Social Media Management, Strategy planning, PR, Branding",
     previewImage: "/posters/credai-navratri.jpg",
     previewVideo: "/videos/credai-navratri.mp4",
-    featuredProjectSlug: "dlore",
+    videos: [
+      {
+        label: "VNF Reel",
+        src: "/videos/credai-navratri.mp4",
+        poster: "/posters/credai-navratri.jpg",
+      },
+      {
+        label: "Marathon Reel",
+        src: "/videos/mg-vadodara-marathon.mp4",
+        poster: "/posters/mg-vadodara-marathon.jpg",
+      },
+      {
+        label: "Taste of Vadodara Reel",
+        src: "/videos/taste-of-vadodara.mp4",
+        poster: "/posters/taste-of-vadodara.jpg",
+      },
+      {
+        label: "D'lore Launch Event Reel",
+        src: "/videos/dlore-launch-event.mp4",
+        poster: "/posters/dlore-launch-event.jpg",
+      },
+    ],
+    featuredProjectSlug: "vnf-navratri",
   },
   {
     index: "02",
     name: "F&B",
-    description: "Stogus Coffee · Bac'n Basil Pizza · Jagdish",
+    description: "Stogus · Bac n Basil · Jagdish · Kalanagar",
     slug: "f-and-b",
-    sampleClients: "Stogus Coffee, Bac'n Basil Pizza & Jagdish",
-    focus: "Appetite-first food styling, pour reels, menu launches & festive packs",
+    sampleClients: "Stogus, Bac n Basil, Jagdish, Kalanagar",
+    focus:
+      "Content creation, Social Media Management, Strategy planning, PR, Branding",
     previewImage: "/posters/stogus-coffee.jpg",
     previewVideo: "/videos/stogus-coffee.mp4",
+    videos: [
+      {
+        label: "Stogus",
+        src: "/videos/stogus-coffee.mp4",
+        poster: "/posters/stogus-coffee.jpg",
+      },
+      {
+        label: "Bac n Basil",
+        src: "/videos/bacn-basil-pizza.mp4",
+        poster: "/posters/bacn-basil-pizza.jpg",
+      },
+      {
+        label: "Jagdish",
+        src: "/videos/jagdish.mp4",
+        poster: "/posters/jagdish.jpg",
+      },
+    ],
     featuredProjectSlug: "stogus-coffee",
   },
   {
     index: "03",
     name: "Hospitality",
-    description: "Basalt Paradise · Fairfield by Marriott · Laxmi Vilas Palace",
+    description:
+      "Lakshmi Vilas Palace (LVP) · Fairfield by Marriott · Basalt Paradise · Caravan Serai",
     slug: "hospitality",
-    sampleClients: "Basalt Paradise Resort & Spa, Fairfield by Marriott Vadodara & Laxmi Vilas Palace",
-    focus: "Atmosphere-led resort films, culinary brunch campaigns & royal wedding reels",
-    previewImage: "/posters/basalt-paradise.jpg",
-    previewVideo: "/videos/basalt-paradise.mp4",
-    featuredProjectSlug: "basalt-paradise",
+    sampleClients:
+      "Lakshmi Vilas Palace (LVP), Fairfield by Marriott, Basalt Paradise Resort and Spa, Caravan Serai",
+    focus:
+      "Content creation, Social Media Management, Strategy planning, PR, Branding",
+    previewImage: "/posters/laxmi-vilas-palace.jpg",
+    previewVideo: "/videos/laxmi-vilas-palace.mp4",
+    videos: [
+      {
+        label: "Lakshmi Vilas Palace (LVP)",
+        src: "/videos/laxmi-vilas-palace.mp4",
+        poster: "/posters/laxmi-vilas-palace.jpg",
+      },
+      {
+        label: "Fairfield by Marriott",
+        src: "/videos/fairfield-marriott.mp4",
+        poster: "/posters/fairfield-marriott.jpg",
+      },
+      {
+        label: "Basalt Paradise Resort and Spa",
+        src: "/videos/basalt-paradise.mp4",
+        poster: "/posters/basalt-paradise.jpg",
+      },
+      {
+        label: "Basalt Resort Getaway",
+        src: "/videos/basalt-getaway.mp4",
+        poster: "/posters/basalt-getaway.jpg",
+      },
+    ],
+    featuredProjectSlug: "fairfield-by-marriott",
   },
   {
     index: "04",
     name: "Education",
-    description: "Parth School Junior · Parth Institute",
+    description:
+      "Parth School · Parth Institute · Sarva Mangal School · Noble Education",
     slug: "education",
-    sampleClients: "Parth School Junior & Parth Institute",
-    focus: "Campus excursion stories, student life reels & admission campaigns",
+    sampleClients:
+      "Parth School, Parth Institute, Sarva Mangal School, Noble Education",
+    focus:
+      "Content creation, Social Media Management, Strategy planning, PR, Branding",
     previewImage: "/posters/parth-school-junior.jpg",
     previewVideo: "/videos/parth-school-junior.mp4",
-    featuredProjectSlug: "anmol-construction",
+    videos: [
+      {
+        label: "Parth School",
+        src: "/videos/parth-school-junior.mp4",
+        poster: "/posters/parth-school-junior.jpg",
+      },
+      {
+        label: "Parth Institute",
+        src: "/videos/parth-campus-01.mp4",
+        poster: "/posters/parth-campus-01.jpg",
+      },
+      {
+        label: "Sarva Mangal School",
+        src: "/videos/parth-campus-04.mp4",
+        poster: "/posters/parth-campus-04.jpg",
+      },
+    ],
+    featuredProjectSlug: "vadodara-marathon",
   },
   {
     index: "05",
     name: "Entertainment",
-    description: "JP Kalaravkar · Anmol Construction & Live Promos",
+    description: "JP Kalaravkar · TOV · 32 Stitches · Electro Owl",
     slug: "entertainment",
-    sampleClients: "JP Kalaravkar & live concert promotional films",
-    focus: "Music release teasers, artist spotlights & high-impact ticket promos",
+    sampleClients: "JP Kalaravkar, TOV, 32 Stitches, Electro Owl",
+    focus: "Shoot Planning and Execution",
     previewImage: "/posters/jp-kalaravkar.jpg",
     previewVideo: "/videos/jp-kalaravkar.mp4",
-    featuredProjectSlug: "dlore",
+    videos: [
+      {
+        label: "JP Kalaravkar",
+        src: "/videos/jp-kalaravkar.mp4",
+        poster: "/posters/jp-kalaravkar.jpg",
+      },
+      {
+        label: "JP Kalaravkar — Gopal Maro",
+        src: "/videos/jp-gopal-maro.mp4",
+        poster: "/posters/jp-gopal-maro.jpg",
+      },
+      {
+        label: "TOV Reels",
+        src: "/videos/taste-of-vadodara.mp4",
+        poster: "/posters/taste-of-vadodara.jpg",
+      },
+    ],
+    featuredProjectSlug: "taste-of-vadodara",
   },
   {
     index: "06",
     name: "Real Estate",
-    description: "Raamah Group · Anmol Construction · Sherwood",
+    description: "Raamah Group · Anmol Construction · Sherwoods",
     slug: "real-estate",
-    sampleClients: "Raamah Group, Anmol Construction & Sherwood",
-    focus: "Architectural films, site progress reels, brochures & lead campaigns",
+    sampleClients: "Raamah Group, Anmol Construction, Sherwoods",
+    focus:
+      "Content creation, Social Media Management, Strategy planning, PR, Branding",
     previewImage: "/posters/raamah-group.jpg",
     previewVideo: "/videos/raamah-group.mp4",
+    videos: [
+      {
+        label: "Raamah Group",
+        src: "/videos/raamah-group.mp4",
+        poster: "/posters/raamah-group.jpg",
+      },
+      {
+        label: "Anmol Construction",
+        src: "/videos/anmol-residences.mp4",
+        poster: "/posters/anmol-residences.jpg",
+      },
+      {
+        label: "Sherwoods",
+        src: "/videos/sherwoods.mp4",
+        poster: "/posters/sherwoods.jpg",
+      },
+    ],
     featuredProjectSlug: "raamah-group",
   },
   {
     index: "07",
     name: "Personal Branding",
-    description: "Krishna Patel · Stogus Coffee · Raamah · D'lore",
+    description:
+      "Jagat Guruji · Stogus Coffee · Krishna Patel Interiors · D'lore · Dr. Sandeep Sharma",
     slug: "personal-branding",
-    sampleClients: "Krishna Patel, Stogus Coffee, Raamah Group & D'lore founders",
-    focus: "Founder authority storytelling, studio craft reels & voice positioning",
-    previewImage: "/posters/stogus-founder.jpg",
-    previewVideo: "/videos/stogus-founder.mp4",
+    sampleClients:
+      "Stogus Coffee, Krishna Patel Interiors, D'lore, Dr. Sandeep Sharma, Jagat Guruji",
+    focus: "Founder Oriented Content Ideation and Execution, Identity Building",
+    previewImage: "/posters/jagat-guruji.jpg",
+    previewVideo: "/videos/jagat-guruji.mp4",
+    videos: [
+      {
+        label: "Jagat Guruji",
+        src: "/videos/jagat-guruji.mp4",
+        poster: "/posters/jagat-guruji.jpg",
+      },
+      {
+        label: "Stogus Coffee",
+        src: "/videos/stogus-founder.mp4",
+        poster: "/posters/stogus-founder.jpg",
+      },
+      {
+        label: "Krishna Patel Interiors",
+        src: "/videos/krishna-patel-interiors.mp4",
+        poster: "/posters/krishna-patel-interiors.jpg",
+      },
+      {
+        label: "D'lore",
+        src: "/videos/dlore-personal.mp4",
+        poster: "/posters/dlore-personal.jpg",
+      },
+      {
+        label: "Dr. Sandeep Sharma",
+        src: "/videos/dr-sandeep-sharma.mp4",
+        poster: "/posters/dr-sandeep-sharma.jpg",
+      },
+    ],
     featuredProjectSlug: "stogus-coffee",
   },
   {
     index: "08",
     name: "Construction & Engineering",
-    description: "Anmol Construction · Raamah Group · An Uneven Product · Krishna Patel",
+    description: "Uneven · Anmol Icon · Raamah Group",
     slug: "construction-engineering",
-    sampleClients: "Anmol Construction, Raamah Group, An Uneven Product & Krishna Patel Interiors",
-    focus: "On-site milestone documentation, interior craftsmanship & structural builds",
-    previewImage: "/posters/anmol-construction.jpg",
-    previewVideo: "/videos/anmol-construction.mp4",
+    sampleClients: "Uneven, Anmol Icon, Raamah Group",
+    focus: "On site Documentation, Content ideation and Execution.",
+    previewImage: "/posters/uneven.jpg",
+    previewVideo: "/videos/uneven.mp4",
+    videos: [
+      {
+        label: "Uneven",
+        src: "/videos/uneven.mp4",
+        poster: "/posters/uneven.jpg",
+      },
+      {
+        label: "Anmol Icon",
+        src: "/videos/anmol-construction.mp4",
+        poster: "/posters/anmol-construction.jpg",
+      },
+      {
+        label: "Raamah Group",
+        src: "/videos/raamah-construction.mp4",
+        poster: "/posters/raamah-construction.jpg",
+      },
+    ],
     featuredProjectSlug: "anmol-construction",
   },
   {
@@ -446,20 +847,50 @@ const RAW_FIELDS_LIST: FieldItem[] = [
     description: "Aesthetique Plastic & Cosmetic Surgery",
     slug: "healthcare",
     sampleClients: "Aesthetique Clinic — patient education & specialist reels",
-    focus: "Doctor FAQ storytelling, patient trust films & clear educational visuals",
+    focus:
+      "Doctor FAQ storytelling, patient trust films & clear educational visuals",
     previewImage: "/posters/aesthetique-clinic.jpg",
     previewVideo: "/videos/aesthetique-clinic.mp4",
+    videos: [
+      {
+        label: "Aesthetique Clinic",
+        src: "/videos/aesthetique-clinic.mp4",
+        poster: "/posters/aesthetique-clinic.jpg",
+      },
+      {
+        label: "Dr. Sandeep Sharma FAQ",
+        src: "/videos/dr-sandeep-sharma.mp4",
+        poster: "/posters/dr-sandeep-sharma.jpg",
+      },
+    ],
     featuredProjectSlug: "basalt-paradise",
   },
   {
     index: "10",
     name: "Fashion & Lifestyle",
-    description: "D'lore & lifestyle studio collections",
+    description: "D'lore · Avra · Palkin",
     slug: "fashion-lifestyle",
-    sampleClients: "D'lore",
-    focus: "Lookbook shoots, monochrome campaign films & seasonal feed curation",
+    sampleClients: "D'lore, Avra, Palkin",
+    focus: "Social Media Management, Content Creation, Shoot planning and Execution.",
     previewImage: "/posters/dlore-fashion.jpg",
     previewVideo: "/videos/dlore-fashion.mp4",
+    videos: [
+      {
+        label: "D'lore",
+        src: "/videos/dlore-fashion.mp4",
+        poster: "/posters/dlore-fashion.jpg",
+      },
+      {
+        label: "Studio Editorial BTS",
+        src: "/videos/fashion-bts.mp4",
+        poster: "/posters/fashion-bts.jpg",
+      },
+      {
+        label: "D'lore Launch Event",
+        src: "/videos/dlore-launch-event.mp4",
+        poster: "/posters/dlore-launch-event.jpg",
+      },
+    ],
     featuredProjectSlug: "dlore",
   },
   {
@@ -468,9 +899,27 @@ const RAW_FIELDS_LIST: FieldItem[] = [
     description: "Spyran Masala · heritage spices & pantry staples",
     slug: "fmcg",
     sampleClients: "Spyran Masala",
-    focus: "Packaging systems, shelf-appeal product shoots & narrative reel engines",
+    focus:
+      "Packaging systems, shelf-appeal product shoots & narrative reel engines",
     previewImage: "/images/project-spyran.webp",
     previewVideo: "/videos/spyran-masala.mp4",
+    videos: [
+      {
+        label: "Spyran Masala — Chai Narrative",
+        src: "/videos/spyran-masala.mp4",
+        poster: "/posters/spyran-masala.jpg",
+      },
+      {
+        label: "Spyran Masala — Heritage Craft",
+        src: "/videos/spyran-reel-15.mp4",
+        poster: "/posters/spyran-reel-15.jpg",
+      },
+      {
+        label: "Spyran Masala — Pantry Series",
+        src: "/videos/spyran-reel-16.mp4",
+        poster: "/posters/spyran-reel-16.jpg",
+      },
+    ],
     featuredProjectSlug: "spyran-masala",
   },
 ];
@@ -479,6 +928,11 @@ export const FIELDS_LIST: FieldItem[] = RAW_FIELDS_LIST.map((field) => ({
   ...field,
   previewImage: mediaUrl(field.previewImage),
   previewVideo: field.previewVideo ? mediaUrl(field.previewVideo) : undefined,
+  videos: field.videos.map((v) => ({
+    ...v,
+    src: mediaUrl(v.src),
+    poster: mediaUrl(v.poster),
+  })),
 }));
 
 export const SPECIALISE_HEADER = {
@@ -630,9 +1084,10 @@ export const FOOTER_SPEC = {
     { label: "Contact", href: "/contact" },
   ],
   social: [
-    { label: "Instagram", href: "https://instagram.com/digibird.in" },
-    { label: "LinkedIn", href: "https://linkedin.com/company/digibird" },
-    { label: "YouTube", href: "https://youtube.com/@digibird" },
+    { label: "Instagram", href: "https://www.instagram.com/digibird.in" },
+    { label: "LinkedIn", href: "https://share.google/QQ07jAo7LnNTKnApb" },
+    { label: "YouTube", href: "https://www.youtube.com/@digibirdin" },
+    { label: "Facebook", href: "https://www.facebook.com/digibird.in/" },
   ],
   legal: [
     { label: "Privacy policy", href: "/privacy-policy" },

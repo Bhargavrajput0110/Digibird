@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Script from "next/script";
+import { Check, ChevronDown, RefreshCw, ShieldCheck } from "lucide-react";
 import { CONTACT_SPEC, SITE_META } from "@/data/digibird";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { RevealMask } from "@/components/ui/RevealText";
 import CopyEmailButton from "@/components/ui/CopyEmailButton";
 import StudioStatusStamp from "@/components/ui/StudioStatusStamp";
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
 
 interface ContactSectionProps {
   preselectedService?: string;
@@ -27,12 +31,64 @@ export default function ContactSection({
   const [budget, setBudget] = useState("");
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [challengePrompt, setChallengePrompt] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAnswer, setCaptchaAnswer] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const turnstileRef = useRef<HTMLDivElement | null>(null);
+
+  const loadChallenge = useCallback(async () => {
+    try {
+      const res = await fetch("/api/contact/challenge", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { prompt?: string; token?: string };
+      if (data.prompt && data.token) {
+        setChallengePrompt(data.prompt);
+        setCaptchaToken(data.token);
+        setCaptchaAnswer("");
+      }
+    } catch {
+      // Keep interactive retry available
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) {
+      loadChallenge();
+    }
+  }, [loadChallenge]);
+
+  const renderTurnstileWidget = useCallback(() => {
+    if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return;
+    const w = window as unknown as {
+      turnstile?: {
+        render: (
+          el: HTMLElement,
+          opts: {
+            sitekey: string;
+            theme: string;
+            callback: (t: string) => void;
+            "expired-callback": () => void;
+          }
+        ) => void;
+      };
+    };
+    if (w.turnstile && turnstileRef.current.childElementCount === 0) {
+      w.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "dark",
+        callback: (token) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+      });
+    }
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -70,6 +126,18 @@ export default function ContactSection({
       return;
     }
 
+    if (TURNSTILE_SITE_KEY) {
+      if (!turnstileToken) {
+        setStatus("error");
+        setErrorMsg("Please complete the human verification check.");
+        return;
+      }
+    } else if (!captchaAnswer.trim() || !captchaToken) {
+      setStatus("error");
+      setErrorMsg("Please solve the quick verification check to continue.");
+      return;
+    }
+
     setStatus("submitting");
     try {
       const res = await fetch("/api/contact", {
@@ -83,11 +151,21 @@ export default function ContactSection({
           needs: selectedNeeds,
           budget,
           message,
+          website,
+          captchaToken,
+          captchaAnswer,
+          turnstileToken,
         }),
       });
 
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
       if (!res.ok) {
-        throw new Error("Unable to send enquiry");
+        if (!TURNSTILE_SITE_KEY) loadChallenge();
+        throw new Error(payload.error || "Unable to send enquiry");
       }
 
       setStatus("success");
@@ -98,10 +176,14 @@ export default function ContactSection({
       setSelectedNeeds([]);
       setBudget("");
       setMessage("");
-    } catch {
+      setCaptchaAnswer("");
+      if (!TURNSTILE_SITE_KEY) loadChallenge();
+    } catch (err) {
       setStatus("error");
       setErrorMsg(
-        `Something went wrong. Please email us directly at ${SITE_META.email}.`
+        err instanceof Error && err.message !== "Unable to send enquiry"
+          ? err.message
+          : `Something went wrong. Please email us directly at ${SITE_META.email}.`
       );
     }
   };
@@ -344,6 +426,79 @@ export default function ContactSection({
                   onChange={(e) => setMessage(e.target.value)}
                   className="mt-2 w-full resize-none border-b border-[#F4EFE9]/40 bg-transparent py-2 text-[17px] font-medium text-[#F4EFE9] placeholder:text-[#F4EFE9]/40 focus:border-[#F4EFE9] focus:outline-none transition-colors"
                 />
+              </div>
+
+              {/* Hidden Anti-Bot Honeypot */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+              >
+                <label htmlFor="contact-company-website">Website</label>
+                <input
+                  id="contact-company-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
+              {/* Anti-Spam Captcha Verification */}
+              <div className="rounded-[12px] border border-[#F4EFE9]/20 bg-[#3A3A39]/70 px-4 py-3.5">
+                {TURNSTILE_SITE_KEY ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 type-mono-small text-[#F4EFE9]/80">
+                      <ShieldCheck className="h-4 w-4 text-[#F4EFE9]/85" />
+                      <span>Human verification</span>
+                    </span>
+                    <Script
+                      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                      strategy="afterInteractive"
+                      onLoad={renderTurnstileWidget}
+                    />
+                    <div ref={turnstileRef} />
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <label
+                      htmlFor="contact-captcha"
+                      className="inline-flex items-center gap-2.5 type-mono-small text-[#F4EFE9]/85"
+                    >
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#F4EFE9]/85" />
+                      <span>
+                        Captcha verification:{" "}
+                        <strong className="font-semibold text-[#F4EFE9]">
+                          {challengePrompt ? `${challengePrompt} = ?` : "..."}
+                        </strong>
+                      </span>
+                    </label>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="contact-captcha"
+                        name="captchaAnswer"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        required
+                        placeholder="Answer"
+                        value={captchaAnswer}
+                        onChange={(e) => setCaptchaAnswer(e.target.value)}
+                        className="h-10 w-24 rounded-[8px] border border-[#F4EFE9]/30 bg-[#464645] px-3 text-center text-[15px] font-medium text-[#F4EFE9] placeholder:text-[#F4EFE9]/45 focus:border-[#F4EFE9] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={loadChallenge}
+                        aria-label="Refresh captcha question"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#F4EFE9]/25 text-[#F4EFE9]/80 transition-colors hover:border-[#F4EFE9] hover:text-[#F4EFE9] cursor-pointer"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Status Feedback */}

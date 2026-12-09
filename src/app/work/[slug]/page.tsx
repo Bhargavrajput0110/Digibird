@@ -133,46 +133,68 @@ export default async function CaseStudyPage({
               </div>
             </aside>
 
-            {/* Right Media Gallery Plates */}
+            {/* Right Media Gallery Plates — Playable Reels + Visuals */}
             <div className="space-y-8 lg:col-span-7">
-              {project.video && (
-                <RevealBlock>
-                  <figure>
-                    <div className="overflow-hidden rounded-[16px] bg-[#E9E2D9] ring-1 ring-[#464645]/10">
-                      <video
-                        src={project.video}
-                        poster={project.image}
-                        crossOrigin="anonymous"
-                        controls
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        className="aspect-[16/10] w-full object-cover"
-                      />
-                    </div>
-                    <figcaption className="type-mono-small mt-3 text-[#464645]/75">
-                      00 / Featured campaign reel ({project.title})
-                    </figcaption>
-                  </figure>
-                </RevealBlock>
+              {project.gallery.length > 0 ? (
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                  {project.gallery.map((frame, i) => (
+                    <RevealBlock key={frame.caption} delay={i * 0.06}>
+                      <figure>
+                        {frame.video ? (
+                          <div className="overflow-hidden rounded-[16px] bg-[#2B2B2A] ring-1 ring-[#464645]/15 shadow-lg">
+                            <video
+                              src={frame.video}
+                              poster={frame.image}
+                              preload="metadata"
+                              controls
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              disableRemotePlayback
+                              className="aspect-[9/16] w-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <div className="overflow-hidden rounded-[16px] bg-[#E9E2D9] ring-1 ring-[#464645]/10">
+                            <img
+                              src={frame.image}
+                              alt={frame.caption}
+                              className="aspect-[16/10] w-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <figcaption className="type-mono-small mt-3 text-[#464645]/75">
+                          {frame.caption}
+                        </figcaption>
+                      </figure>
+                    </RevealBlock>
+                  ))}
+                </div>
+              ) : (
+                project.video && (
+                  <RevealBlock>
+                    <figure>
+                      <div className="overflow-hidden rounded-[16px] bg-[#2B2B2A] ring-1 ring-[#464645]/15">
+                        <video
+                          src={project.video}
+                          poster={project.image}
+                          preload="metadata"
+                          controls
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="aspect-[9/16] max-h-[620px] w-full object-cover"
+                        />
+                      </div>
+                      <figcaption className="type-mono-small mt-3 text-[#464645]/75">
+                        01 / Featured campaign reel ({project.title})
+                      </figcaption>
+                    </figure>
+                  </RevealBlock>
+                )
               )}
-              {project.gallery.map((frame, i) => (
-                <RevealBlock key={frame.caption} delay={(i + 1) * 0.06}>
-                  <figure>
-                    <div className="overflow-hidden rounded-[16px] bg-[#E9E2D9] ring-1 ring-[#464645]/10">
-                      <img
-                        src={frame.image}
-                        alt={frame.caption}
-                        className="aspect-[16/10] w-full object-cover"
-                      />
-                    </div>
-                    <figcaption className="type-mono-small mt-3 text-[#464645]/75">
-                      {frame.caption}
-                    </figcaption>
-                  </figure>
-                </RevealBlock>
-              ))}
             </div>
           </div>
         </div>
