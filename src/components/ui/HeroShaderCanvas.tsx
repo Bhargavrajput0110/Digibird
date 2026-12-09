@@ -5,8 +5,12 @@ import { useEffect, useRef, useState } from "react";
 interface HeroShaderCanvasProps {
   imageSrc: string;
   videoSrc?: string;
+  portraitImageSrc?: string;
+  portraitVideoSrc?: string;
   alt: string;
 }
+
+const PORTRAIT_MEDIA_QUERY = "(orientation: portrait), (max-width: 767px)";
 
 const VERTEX_SHADER = `
   attribute vec2 a_position;
@@ -95,11 +99,35 @@ const FRAGMENT_SHADER = `
 export default function HeroShaderCanvas({
   imageSrc,
   videoSrc,
+  portraitImageSrc,
+  portraitVideoSrc,
   alt,
 }: HeroShaderCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
+  const [isPortrait, setIsPortrait] = useState(false);
+  const [overrideVideoSrc, setOverrideVideoSrc] = useState<string | null>(null);
+
+  const activeImageSrc =
+    isPortrait && portraitImageSrc ? portraitImageSrc : imageSrc;
+  const expectedVideoSrc =
+    isPortrait && portraitVideoSrc ? portraitVideoSrc : videoSrc;
+
+  useEffect(() => {
+    const mq = window.matchMedia(PORTRAIT_MEDIA_QUERY);
+    setIsPortrait(mq.matches);
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setIsPortrait(e.matches);
+      if (portraitVideoSrc && videoSrc) {
+        setOverrideVideoSrc(e.matches ? portraitVideoSrc : videoSrc);
+      }
+    };
+
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, [portraitVideoSrc, videoSrc]);
 
   useEffect(() => {
     if (!videoSrc || fallbackMode) return;
@@ -119,7 +147,20 @@ export default function HeroShaderCanvas({
       }
     };
 
-    const onReady = () => ensurePlay();
+    const verifyMatchedSource = () => {
+      if (!portraitVideoSrc || !videoSrc || overrideVideoSrc) return;
+      const target = window.matchMedia(PORTRAIT_MEDIA_QUERY).matches
+        ? portraitVideoSrc
+        : videoSrc;
+      if (video.currentSrc && video.currentSrc !== target) {
+        setOverrideVideoSrc(target);
+      }
+    };
+
+    const onReady = () => {
+      verifyMatchedSource();
+      ensurePlay();
+    };
     const onEnded = () => {
       video.currentTime = 0;
       ensurePlay();
@@ -151,6 +192,9 @@ export default function HeroShaderCanvas({
     video.addEventListener("ended", onEnded);
     document.addEventListener("visibilitychange", onVisibility);
 
+    if (overrideVideoSrc) {
+      video.load();
+    }
     ensurePlay();
 
     return () => {
@@ -161,7 +205,7 @@ export default function HeroShaderCanvas({
       video.removeEventListener("ended", onEnded);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [videoSrc, fallbackMode]);
+  }, [videoSrc, portraitVideoSrc, overrideVideoSrc, fallbackMode]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -264,7 +308,7 @@ export default function HeroShaderCanvas({
       texReady = true;
     };
     img.onload = uploadTexture;
-    img.src = imageSrc;
+    img.src = activeImageSrc;
     if (img.complete) uploadTexture();
 
     const resize = () => {
@@ -335,14 +379,14 @@ export default function HeroShaderCanvas({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [imageSrc, videoSrc]);
+  }, [activeImageSrc, expectedVideoSrc]);
 
   if (videoSrc && !fallbackMode) {
     return (
       <video
         ref={videoRef}
-        src={videoSrc}
-        poster={imageSrc}
+        src={overrideVideoSrc ?? (!portraitVideoSrc ? videoSrc : undefined)}
+        poster={activeImageSrc}
         preload="auto"
         autoPlay
         muted
@@ -351,17 +395,33 @@ export default function HeroShaderCanvas({
         disablePictureInPicture
         disableRemotePlayback
         className="h-full w-full transform-gpu object-cover opacity-85"
-      />
+      >
+        {!overrideVideoSrc && portraitVideoSrc && (
+          <>
+            <source
+              src={portraitVideoSrc}
+              media={PORTRAIT_MEDIA_QUERY}
+              type="video/mp4"
+            />
+            <source src={videoSrc} type="video/mp4" />
+          </>
+        )}
+      </video>
     );
   }
 
   if (fallbackMode) {
     return (
-      <img
-        src={imageSrc}
-        alt={alt}
-        className="h-full w-full object-cover opacity-75"
-      />
+      <picture className="block h-full w-full">
+        {portraitImageSrc && (
+          <source srcSet={portraitImageSrc} media={PORTRAIT_MEDIA_QUERY} />
+        )}
+        <img
+          src={imageSrc}
+          alt={alt}
+          className="h-full w-full object-cover opacity-75"
+        />
+      </picture>
     );
   }
 

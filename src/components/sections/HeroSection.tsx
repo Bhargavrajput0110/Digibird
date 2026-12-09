@@ -61,6 +61,8 @@ export default function HeroSection() {
             <HeroShaderCanvas
               imageSrc={mediaUrl("/posters/landing-hero.jpg")}
               videoSrc={mediaUrl("/videos/landing-hero-v2.mp4")}
+              portraitImageSrc={mediaUrl("/posters/landing-hero-portrait.jpg")}
+              portraitVideoSrc={mediaUrl("/videos/landing-hero-portrait.mp4")}
               alt="Digibird landing hero production video"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#3A3A39]/60 via-[#464645]/20 to-[#3A3A39]/85" />
