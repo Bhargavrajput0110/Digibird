@@ -55,6 +55,8 @@ export interface ServiceItem {
   description: string;
   deliverables: string[];
   image: string;
+  video?: string;
+  clientLabel?: string;
   loopCaption: string;
   timeline: string;
   overview: string;
@@ -155,7 +157,7 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     title: "SPYRAN MASALA",
     category: "FMCG",
     tags: ["PACKAGING", "SHOOTS", "REELS"],
-    image: "/images/project-spyran.webp",
+    image: "/posters/spyran-reel-16.jpg",
     video: "/videos/spyran-masala.mp4",
     year: "2026",
     clientType: "Heritage Spices & Packaged Goods",
@@ -901,7 +903,7 @@ const RAW_FIELDS_LIST: FieldItem[] = [
     sampleClients: "Spyran Masala",
     focus:
       "Packaging systems, shelf-appeal product shoots & narrative reel engines",
-    previewImage: "/images/project-spyran.webp",
+    previewImage: "/posters/spyran-reel-16.jpg",
     previewVideo: "/videos/spyran-masala.mp4",
     videos: [
       {
@@ -951,7 +953,9 @@ const RAW_SERVICES_LIST: ServiceItem[] = [
       "Monthly content calendar",
       "Campaign & launch planning",
     ],
-    image: "/images/service-strategy.webp",
+    image: "/posters/raamah-group.jpg",
+    video: "/videos/raamah-group.mp4",
+    clientLabel: "Raamah Group",
     loopCaption: "Strategy deck & content architecture",
     timeline: "Week 1–2 onboarding · Ongoing monthly sprints",
     overview:
@@ -967,7 +971,9 @@ const RAW_SERVICES_LIST: ServiceItem[] = [
       "Captions, hashtags & posting",
       "Comments, DMs & monthly reports",
     ],
-    image: "/images/service-social.webp",
+    image: "/posters/stogus-coffee.jpg",
+    video: "/videos/stogus-coffee.mp4",
+    clientLabel: "Stogus Coffee",
     loopCaption: "Daily publishing & community management",
     timeline: "Always-on retainer · Weekly cadence",
     overview:
@@ -983,7 +989,9 @@ const RAW_SERVICES_LIST: ServiceItem[] = [
       "Reels & short-form video",
       "Editing & colour grading",
     ],
-    image: "/images/service-shoots.webp",
+    image: "/posters/fashion-bts.jpg",
+    video: "/videos/fashion-bts.mp4",
+    clientLabel: "On-Set Studio BTS",
     loopCaption: "Studio lighting, framing & colour grade",
     timeline: "Pre-production · Shoot days · 5-day edit turnaround",
     overview:
@@ -999,7 +1007,9 @@ const RAW_SERVICES_LIST: ServiceItem[] = [
       "Post & carousel templates",
       "Brochures, packaging & print",
     ],
-    image: "/images/service-design.webp",
+    image: "/posters/dlore-fashion.jpg",
+    video: "/videos/dlore-fashion.mp4",
+    clientLabel: "D'lore Studio",
     loopCaption: "Identity systems, packaging & print",
     timeline: "2–4 weeks for identity · Ongoing brand support",
     overview:
@@ -1010,6 +1020,7 @@ const RAW_SERVICES_LIST: ServiceItem[] = [
 export const SERVICES_LIST: ServiceItem[] = RAW_SERVICES_LIST.map((service) => ({
   ...service,
   image: mediaUrl(service.image),
+  video: service.video ? mediaUrl(service.video) : undefined,
 }));
 
 export const IMPACT_STATS: ImpactStat[] = [

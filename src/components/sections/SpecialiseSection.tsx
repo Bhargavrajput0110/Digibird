@@ -1,57 +1,149 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SERVICES_LIST, SPECIALISE_HEADER } from "@/data/digibird";
 import { RevealBlock } from "@/components/ui/RevealText";
 import { mediaUrl } from "@/lib/media";
 
-// Multi-frame contact sheet sequence per discipline with gentle auto-carousel + manual hover scrub
-const SERVICE_REEL_FRAMES: Record<string, string[]> = {
+interface ServiceClientClip {
+  label: string;
+  poster: string;
+  video: string;
+}
+
+// 100% real Digibird client shoots & reels per discipline (zero generic/stock imagery)
+const SERVICE_CLIENT_CLIPS: Record<string, ServiceClientClip[]> = {
   strategy: [
-    mediaUrl("/images/service-strategy.webp"),
-    mediaUrl("/posters/raamah-group.jpg"),
-    mediaUrl("/posters/anmol-residences.jpg"),
+    {
+      label: "Raamah Group",
+      poster: mediaUrl("/posters/raamah-group.jpg"),
+      video: mediaUrl("/videos/raamah-group.mp4"),
+    },
+    {
+      label: "Sherwoods",
+      poster: mediaUrl("/posters/sherwoods.jpg"),
+      video: mediaUrl("/videos/sherwoods.mp4"),
+    },
+    {
+      label: "Anmol Construction",
+      poster: mediaUrl("/posters/anmol-residences.jpg"),
+      video: mediaUrl("/videos/anmol-residences.mp4"),
+    },
   ],
   "social-media": [
-    mediaUrl("/images/service-social.webp"),
-    mediaUrl("/posters/stogus-coffee.jpg"),
-    mediaUrl("/posters/basalt-paradise.jpg"),
+    {
+      label: "Stogus Coffee",
+      poster: mediaUrl("/posters/stogus-coffee.jpg"),
+      video: mediaUrl("/videos/stogus-coffee.mp4"),
+    },
+    {
+      label: "Basalt Paradise",
+      poster: mediaUrl("/posters/basalt-getaway.jpg"),
+      video: mediaUrl("/videos/basalt-getaway.mp4"),
+    },
+    {
+      label: "Taste of Vadodara",
+      poster: mediaUrl("/posters/taste-of-vadodara.jpg"),
+      video: mediaUrl("/videos/taste-of-vadodara.mp4"),
+    },
   ],
   shoots: [
-    mediaUrl("/images/service-shoots.webp"),
-    mediaUrl("/posters/credai-navratri.jpg"),
-    mediaUrl("/posters/fairfield-marriott.jpg"),
+    {
+      label: "On-Set Studio BTS",
+      poster: mediaUrl("/posters/fashion-bts.jpg"),
+      video: mediaUrl("/videos/fashion-bts.mp4"),
+    },
+    {
+      label: "Spyran Masala",
+      poster: mediaUrl("/posters/spyran-reel-16.jpg"),
+      video: mediaUrl("/videos/spyran-reel-16.mp4"),
+    },
+    {
+      label: "Vadodara Navratri",
+      poster: mediaUrl("/posters/credai-navratri.jpg"),
+      video: mediaUrl("/videos/credai-navratri.mp4"),
+    },
   ],
   design: [
-    mediaUrl("/images/service-design.webp"),
-    mediaUrl("/images/project-spyran.webp"),
-    mediaUrl("/posters/dlore-fashion.jpg"),
+    {
+      label: "D'lore Studio",
+      poster: mediaUrl("/posters/dlore-fashion.jpg"),
+      video: mediaUrl("/videos/dlore-fashion.mp4"),
+    },
+    {
+      label: "Lakshmi Vilas Palace",
+      poster: mediaUrl("/posters/lvp-visarjan.jpg"),
+      video: mediaUrl("/videos/lvp-visarjan.mp4"),
+    },
+    {
+      label: "Fairfield by Marriott",
+      poster: mediaUrl("/posters/fairfield-marriott.jpg"),
+      video: mediaUrl("/videos/fairfield-marriott.mp4"),
+    },
   ],
 };
 
 function ServiceMediaScrubber({
   id,
   title,
-  fallbackSrc,
+  fallbackPoster,
+  fallbackVideo,
+  fallbackLabel,
 }: {
   id: string;
   title: string;
-  fallbackSrc: string;
+  fallbackPoster: string;
+  fallbackVideo?: string;
+  fallbackLabel?: string;
 }) {
-  const frames = SERVICE_REEL_FRAMES[id] ?? [fallbackSrc];
+  const clips: ServiceClientClip[] = SERVICE_CLIENT_CLIPS[id] ?? [
+    {
+      label: fallbackLabel ?? title,
+      poster: fallbackPoster,
+      video: fallbackVideo ?? "",
+    },
+  ];
   const [hovering, setHovering] = useState(false);
   const [scrubProgress, setScrubProgress] = useState(0);
   const [frameIndex, setFrameIndex] = useState(0);
+  const [inView, setInView] = useState(false);
+  const cardRef = useRef<HTMLAnchorElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const activeClip = clips[frameIndex] ?? clips[0];
 
   useEffect(() => {
-    if (hovering || frames.length <= 1) return;
+    const el = cardRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (inView) {
+      v.play().catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, [inView, activeClip.video]);
+
+  useEffect(() => {
+    if (hovering || clips.length <= 1 || !inView) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const idTimer = window.setInterval(() => {
-      setFrameIndex((prev) => (prev + 1) % frames.length);
-    }, 3400);
+      setFrameIndex((prev) => (prev + 1) % clips.length);
+    }, 5200);
     return () => window.clearInterval(idTimer);
-  }, [hovering, frames.length]);
+  }, [hovering, clips.length, inView]);
 
   const handleMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -60,11 +152,12 @@ function ServiceMediaScrubber({
       Math.min(0.999, (e.clientX - rect.left) / Math.max(rect.width, 1))
     );
     setScrubProgress(ratio);
-    setFrameIndex(Math.floor(ratio * frames.length));
+    setFrameIndex(Math.floor(ratio * clips.length));
   };
 
   return (
     <Link
+      ref={cardRef}
       href={`/services#${id}`}
       aria-label={`${title} service details`}
       onMouseEnter={() => setHovering(true)}
@@ -73,19 +166,37 @@ function ServiceMediaScrubber({
         setHovering(false);
         setScrubProgress(0);
       }}
-      className="relative block aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-[#E9E2D9] ring-1 ring-[#464645]/10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
+      className="relative block aspect-[4/5] w-full overflow-hidden rounded-[16px] bg-[#3A3A39] ring-1 ring-[#464645]/12 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
     >
       <div className="relative h-full w-full">
-        {frames.map((src, i) => (
-          <img
-            key={src}
-            src={src}
-            alt={`${title} studio frame ${i + 1}`}
-            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${
-              i === frameIndex ? "opacity-100 scale-[1.02]" : "opacity-0 scale-100"
-            }`}
+        {activeClip.video ? (
+          <video
+            ref={videoRef}
+            key={activeClip.video}
+            src={activeClip.video}
+            poster={activeClip.poster}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
-        ))}
+        ) : (
+          <img
+            src={activeClip.poster}
+            alt={`${title} — ${activeClip.label}`}
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          />
+        )}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1F1F1F]/65 via-transparent to-[#1F1F1F]/25" />
+      </div>
+
+      {/* Real client work credit pill */}
+      <div className="pointer-events-none absolute top-3 left-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F1F1F]/60 px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-[#F4EFE9]/95 uppercase backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F4EFE9]/85" />
+          {activeClip.label}
+        </span>
       </div>
 
       {/* Subtle carousel / scrub indicator dots */}
@@ -93,9 +204,9 @@ function ServiceMediaScrubber({
         aria-hidden="true"
         className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center gap-1.5"
       >
-        {frames.map((_, i) => (
+        {clips.map((clip, i) => (
           <span
-            key={i}
+            key={clip.video || clip.poster}
             className={`h-[2.5px] flex-1 rounded-full transition-all duration-300 ${
               i === frameIndex ? "bg-[#F4EFE9]" : "bg-[#F4EFE9]/35"
             }`}
@@ -143,7 +254,9 @@ export default function SpecialiseSection() {
               <ServiceMediaScrubber
                 id={service.id}
                 title={service.title}
-                fallbackSrc={service.image}
+                fallbackPoster={service.image}
+                fallbackVideo={service.video}
+                fallbackLabel={service.clientLabel}
               />
 
               {/* Title & Index */}

@@ -107,7 +107,7 @@ export default function HeroSection() {
                   text="We help brands take off."
                   tag="h1"
                   mediaType="image"
-                  src={mediaUrl("/images/service-design.webp")}
+                  src={mediaUrl("/posters/landing-hero.jpg")}
                   fillScale={1.25}
                   parallax={22}
                   drift={14}

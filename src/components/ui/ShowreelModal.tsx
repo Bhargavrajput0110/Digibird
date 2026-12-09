@@ -172,7 +172,6 @@ export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
                     <video
                       src={current.video}
                       poster={current.image}
-                      crossOrigin="anonymous"
                       autoPlay
                       muted
                       loop
@@ -241,7 +240,7 @@ export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
             </div>
 
             {/* Scene Chapter Scrubber */}
-            <div className="grid grid-cols-5 border-t border-[#F4EFE9]/15 bg-[#464645]">
+            <div className="grid grid-cols-3 border-t border-[#F4EFE9]/15 bg-[#464645] sm:grid-cols-6">
               {REEL_SCENES.map((scene, idx) => {
                 const isActive = idx === sceneIndex;
                 return (

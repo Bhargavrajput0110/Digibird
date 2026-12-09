@@ -44,12 +44,34 @@ export default function ServicesPage() {
               className="section-space grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12"
             >
               <RevealBlock className="md:col-span-5">
-                <div className="aspect-[3/4] overflow-hidden rounded-[16px] bg-[#E9E2D9]">
-                  <img
-                    src={service.image}
-                    alt={service.title}
-                    className="loop-clip-motion h-full w-full object-cover"
-                  />
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-[#3A3A39] ring-1 ring-[#464645]/12">
+                  {service.video ? (
+                    <video
+                      src={service.video}
+                      poster={service.image}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={service.image}
+                      alt={service.title}
+                      className="loop-clip-motion h-full w-full object-cover"
+                    />
+                  )}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1F1F1F]/55 via-transparent to-transparent" />
+                  {service.clientLabel && (
+                    <div className="pointer-events-none absolute bottom-3.5 left-3.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F1F1F]/65 px-3 py-1 font-mono text-[10px] tracking-[0.06em] text-[#F4EFE9] uppercase backdrop-blur-md">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#F4EFE9]" />
+                        {service.clientLabel}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </RevealBlock>
 
