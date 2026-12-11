@@ -44,8 +44,8 @@ const SERVICE_CLIENT_CLIPS: Record<string, ServiceClientClip[]> = {
     },
     {
       label: "Taste of Vadodara",
-      poster: mediaUrl("/posters/taste-of-vadodara.jpg"),
-      video: mediaUrl("/videos/taste-of-vadodara.mp4"),
+      poster: mediaUrl("/posters/tov-nawaz.jpg"),
+      video: mediaUrl("/videos/tov-nawaz.mp4"),
     },
   ],
   shoots: [

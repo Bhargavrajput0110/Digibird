@@ -190,9 +190,9 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
         caption: "02 / Heritage spice campaign storytelling reel",
       },
       {
-        image: "/posters/spyran-reel-16.jpg",
-        video: "/videos/spyran-reel-16.mp4",
-        caption: "03 / Product flavour craft & retail showcase reel",
+        image: "/posters/spyran-reel-17.jpg",
+        video: "/videos/spyran-reel-17.mp4",
+        caption: "03 / Kitchen sauté craft & culinary spice ritual reel",
       },
     ],
   },
@@ -522,8 +522,8 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     title: "TASTE OF VADODARA",
     category: "EVENTS",
     tags: ["SHOOTS", "REELS", "PR"],
-    image: "/posters/taste-of-vadodara.jpg",
-    video: "/videos/taste-of-vadodara.mp4",
+    image: "/posters/tov-nawaz.jpg",
+    video: "/videos/tov-nawaz.mp4",
     year: "2026",
     clientType: "City Food & Music Festival",
     summary:
@@ -545,14 +545,14 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     galleryCaption: "TOV live concert stage & culinary festival coverage",
     gallery: [
       {
-        image: "/posters/taste-of-vadodara.jpg",
-        video: "/videos/taste-of-vadodara.mp4",
-        caption: "01 / Live festival stage setup & crowd concert energy reel",
+        image: "/posters/tov-nawaz.jpg",
+        video: "/videos/tov-nawaz.mp4",
+        caption: "01 / Taste of Vadodara 4.0 Ultra main stage & crowd reel",
       },
       {
-        image: "/posters/jp-gopal-maro.jpg",
-        video: "/videos/jp-gopal-maro.mp4",
-        caption: "02 / Artist music release & live stage spotlight reel",
+        image: "/posters/tov-rito.jpg",
+        video: "/videos/tov-rito.mp4",
+        caption: "02 / TOV live headliner concert performance reel",
       },
     ],
   },
@@ -590,10 +590,10 @@ const RAW_FIELDS_LIST: FieldItem[] = [
     index: "01",
     name: "Events",
     description:
-      "Vadodara Navratri Festival · MG Vadodara Marathon · Taste of Vadodara · D'lore Launch",
+      "Vadodara Navratri Festival · MG Vadodara Marathon · Taste of Vadodara · Thaikkudam Bridge Live · D'lore Launch",
     slug: "events",
     sampleClients:
-      "Vadodara Navratri Festival, MG Vadodara Marathon, Taste of Vadodara, D'lore Launch",
+      "Vadodara Navratri Festival, MG Vadodara Marathon, Taste of Vadodara, Thaikkudam Bridge Live, D'lore Launch",
     focus:
       "Content creation, Social Media Management, Strategy planning, PR, Branding",
     previewImage: "/posters/credai-navratri.jpg",
@@ -610,9 +610,19 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/mg-vadodara-marathon.jpg",
       },
       {
-        label: "Taste of Vadodara Reel",
+        label: "Thaikkudam Bridge Live",
         src: "/videos/taste-of-vadodara.mp4",
         poster: "/posters/taste-of-vadodara.jpg",
+      },
+      {
+        label: "Taste of Vadodara (TOV)",
+        src: "/videos/tov-nawaz.mp4",
+        poster: "/posters/tov-nawaz.jpg",
+      },
+      {
+        label: "TOV Live Concert",
+        src: "/videos/tov-rito.mp4",
+        poster: "/posters/tov-rito.jpg",
       },
       {
         label: "D'lore Launch Event Reel",
@@ -706,12 +716,12 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/parth-school-junior.jpg",
       },
       {
-        label: "Parth Institute",
+        label: "Parth School",
         src: "/videos/parth-campus-01.mp4",
         poster: "/posters/parth-campus-01.jpg",
       },
       {
-        label: "Sarva Mangal School",
+        label: "Parth School",
         src: "/videos/parth-campus-04.mp4",
         poster: "/posters/parth-campus-04.jpg",
       },
@@ -734,12 +744,17 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/jp-kalaravkar.jpg",
       },
       {
-        label: "JP Kalaravkar — Gopal Maro",
-        src: "/videos/jp-gopal-maro.mp4",
-        poster: "/posters/jp-gopal-maro.jpg",
+        label: "Taste of Vadodara (TOV)",
+        src: "/videos/tov-nawaz.mp4",
+        poster: "/posters/tov-nawaz.jpg",
       },
       {
-        label: "TOV Reels",
+        label: "TOV Live Concert",
+        src: "/videos/tov-rito.mp4",
+        poster: "/posters/tov-rito.jpg",
+      },
+      {
+        label: "Thaikkudam Bridge Live",
         src: "/videos/taste-of-vadodara.mp4",
         poster: "/posters/taste-of-vadodara.jpg",
       },
@@ -860,9 +875,14 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/aesthetique-clinic.jpg",
       },
       {
-        label: "Dr. Sandeep Sharma FAQ",
-        src: "/videos/dr-sandeep-sharma.mp4",
-        poster: "/posters/dr-sandeep-sharma.jpg",
+        label: "Aesthetique — Facial Rejuvenation",
+        src: "/videos/aesthetique-facial.mp4",
+        poster: "/posters/aesthetique-facial.jpg",
+      },
+      {
+        label: "Aesthetique Plastic & Cosmetic Surgery",
+        src: "/videos/aesthetique-brand.mp4",
+        poster: "/posters/aesthetique-brand.jpg",
       },
     ],
     featuredProjectSlug: "basalt-paradise",
@@ -917,9 +937,9 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/spyran-reel-15.jpg",
       },
       {
-        label: "Spyran Masala — Pantry Series",
-        src: "/videos/spyran-reel-16.mp4",
-        poster: "/posters/spyran-reel-16.jpg",
+        label: "Spyran Masala — Kitchen Ritual",
+        src: "/videos/spyran-reel-17.mp4",
+        poster: "/posters/spyran-reel-17.jpg",
       },
     ],
     featuredProjectSlug: "spyran-masala",
