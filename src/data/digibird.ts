@@ -16,6 +16,8 @@ export interface ProjectItem {
   slug: string;
   title: string;
   category: string;
+  categories?: string[];
+  featuredOnHome?: boolean;
   tags: string[];
   image: string;
   video?: string;
@@ -106,6 +108,7 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     slug: "stogus-coffee",
     title: "STOGUS COFFEE",
     category: "F&B",
+    categories: ["F&B", "PERSONAL BRANDING"],
     tags: ["REELS", "SHOOTS", "BRANDING"],
     image: "/posters/stogus-coffee.jpg",
     video: "/videos/stogus-coffee.mp4",
@@ -201,6 +204,7 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     slug: "raamah-group",
     title: "RAAMAH GROUP",
     category: "REAL ESTATE",
+    categories: ["REAL ESTATE", "CONSTRUCTION & ENGINEERING"],
     tags: ["STRATEGY", "REELS", "SHOOTS"],
     image: "/posters/raamah-group.jpg",
     video: "/videos/raamah-group.mp4",
@@ -286,6 +290,7 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     slug: "anmol-construction",
     title: "ANMOL CONSTRUCTION",
     category: "CONSTRUCTION & ENGINEERING",
+    categories: ["CONSTRUCTION & ENGINEERING", "REAL ESTATE"],
     tags: ["SHOOTS", "REELS", "STRATEGY"],
     image: "/posters/anmol-residences.jpg",
     video: "/videos/anmol-construction.mp4",
@@ -326,6 +331,7 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     slug: "dlore",
     title: "D'LORE",
     category: "FASHION & LIFESTYLE",
+    categories: ["FASHION & LIFESTYLE", "EVENTS", "PERSONAL BRANDING"],
     tags: ["SHOOTS", "REELS", "DESIGN"],
     image: "/posters/dlore-fashion.jpg",
     video: "/videos/dlore-fashion.mp4",
@@ -363,6 +369,11 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
         image: "/posters/fashion-bts.jpg",
         video: "/videos/fashion-bts.mp4",
         caption: "03 / Behind-the-scenes production choreography reel",
+      },
+      {
+        image: "/posters/dlore-personal.jpg",
+        video: "/videos/dlore-personal.mp4",
+        caption: "04 / Founder & studio label personal branding reel",
       },
     ],
   },
@@ -521,6 +532,7 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
     slug: "taste-of-vadodara",
     title: "TASTE OF VADODARA",
     category: "EVENTS",
+    categories: ["EVENTS", "ENTERTAINMENT"],
     tags: ["SHOOTS", "REELS", "PR"],
     image: "/posters/tov-nawaz.jpg",
     video: "/videos/tov-nawaz.mp4",
@@ -556,6 +568,433 @@ const RAW_FEATURED_PROJECTS: ProjectItem[] = [
       },
     ],
   },
+  {
+    id: "thaikkudam-bridge-live",
+    slug: "thaikkudam-bridge-live",
+    title: "THAIKKUDAM BRIDGE LIVE",
+    category: "EVENTS",
+    categories: ["EVENTS", "ENTERTAINMENT"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "EVENTS"],
+    image: "/posters/taste-of-vadodara.jpg",
+    video: "/videos/taste-of-vadodara.mp4",
+    year: "2026",
+    clientType: "Live Concert & Arena Tour Coverage",
+    summary:
+      "High-voltage stage lighting, barricade crowd energy, and fast-cut concert films captured live for Thaikkudam Bridge.",
+    challenge:
+      "Translating raw live rock-fusion sound, low-light stage strobes, and roaring crowd energy into razor-sharp vertical reels.",
+    approach:
+      "Our pit and stage crew filmed multi-angle performance bursts synced directly to live drops, delivering same-week tour highlight reels.",
+    deliverables: [
+      "Live concert aftermovie & crowd reels",
+      "Stage pit & artist performance captures",
+      "Rapid-turnaround tour social edits",
+    ],
+    metrics: [
+      { label: "CONCERT VIEWS", value: "1.2M+" },
+      { label: "WATCH TIME", value: "88%" },
+      { label: "SHARE LIFT", value: "3.9x" },
+    ],
+    galleryCaption: "Thaikkudam Bridge live concert & crowd energy reel",
+    gallery: [
+      {
+        image: "/posters/taste-of-vadodara.jpg",
+        video: "/videos/taste-of-vadodara.mp4",
+        caption: "01 / Thaikkudam Bridge Live concert & crowd highlight reel",
+      },
+    ],
+  },
+  {
+    id: "bac-n-basil",
+    slug: "bac-n-basil",
+    title: "BAC N BASIL",
+    category: "F&B",
+    categories: ["F&B"],
+    featuredOnHome: false,
+    tags: ["REELS", "SOCIAL", "BRANDING"],
+    image: "/posters/bacn-basil-pizza.jpg",
+    video: "/videos/bacn-basil-pizza.mp4",
+    year: "2026",
+    clientType: "Artisanal Pizzeria & Kitchen",
+    summary:
+      "Oven-hot pizza pulls, kitchen craft reels, and appetite-driven social identity crafted for Bac n Basil.",
+    challenge:
+      "Standing out in a crowded city F&B feed requires visceral food close-ups and unmistakable brand recall on every reel.",
+    approach:
+      "We combined high-contrast culinary macro shots, crisp motion typography, and cohesive brand end-slates built to drive dine-in and delivery orders.",
+    deliverables: [
+      "Signature dish & oven-pull reel series",
+      "Menu launch & festive food campaigns",
+      "Social grid art direction & management",
+    ],
+    metrics: [
+      { label: "F&B REELS", value: "24+" },
+      { label: "LOCAL REACH", value: "580K+" },
+      { label: "SAVES LIFT", value: "3.4x" },
+    ],
+    galleryCaption: "Artisanal pizza craft & F&B social storytelling",
+    gallery: [
+      {
+        image: "/posters/bacn-basil-pizza.jpg",
+        video: "/videos/bacn-basil-pizza.mp4",
+        caption: "01 / Signature pizza craft & dining showcase reel",
+      },
+    ],
+  },
+  {
+    id: "jagdish",
+    slug: "jagdish",
+    title: "JAGDISH",
+    category: "F&B",
+    categories: ["F&B", "FMCG"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "BRANDING"],
+    image: "/posters/jagdish.jpg",
+    video: "/videos/jagdish.mp4",
+    year: "2026",
+    clientType: "Iconic Culinary & Namkeen Heritage Brand",
+    summary:
+      "Celebrating Vadodara's iconic culinary name with fresh storytelling reels, festive gifting visuals, and modern social presence.",
+    challenge:
+      "Honouring decades of trusted local taste while making everyday snacks and festive specials feel vibrant for younger digital audiences.",
+    approach:
+      "We paired warm cultural moments with crisp product framing and upbeat pacing across Instagram reels and seasonal campaigns.",
+    deliverables: [
+      "Festive & everyday product storytelling reels",
+      "In-store & culinary shoot production",
+      "Always-on social media creative",
+    ],
+    metrics: [
+      { label: "CAMPAIGN REELS", value: "28+" },
+      { label: "ORGANIC REACH", value: "1.3M+" },
+      { label: "ENGAGEMENT", value: "3.1x" },
+    ],
+    galleryCaption: "Heritage F&B films & festive snack campaigns",
+    gallery: [
+      {
+        image: "/posters/jagdish.jpg",
+        video: "/videos/jagdish.mp4",
+        caption: "01 / Jagdish culinary heritage & product showcase reel",
+      },
+    ],
+  },
+  {
+    id: "parth-school",
+    slug: "parth-school",
+    title: "PARTH SCHOOL",
+    category: "EDUCATION",
+    categories: ["EDUCATION"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "SOCIAL"],
+    image: "/posters/parth-campus-01.jpg",
+    video: "/videos/parth-school-junior.mp4",
+    year: "2026",
+    clientType: "K–12 Campus & Early Learning Institution",
+    summary:
+      "Joyful classroom storytelling, campus activity films, and parent-focused digital communication built for Parth School.",
+    challenge:
+      "Parents look for authentic warmth, active learning, and campus energy rather than staged brochure photos.",
+    approach:
+      "We filmed real classroom activities, student celebrations, and campus moments with bright natural colour grading and clear parent-friendly storytelling.",
+    deliverables: [
+      "Campus life & student activity reel series",
+      "Admissions & milestone storytelling films",
+      "Social calendar & parent community pages",
+    ],
+    metrics: [
+      { label: "CAMPUS REELS", value: "35+" },
+      { label: "PARENT REACH", value: "920K+" },
+      { label: "ADMISSION INQUIRIES", value: "+165%" },
+    ],
+    galleryCaption: "Parth School campus life & student learning reels",
+    gallery: [
+      {
+        image: "/posters/parth-school-junior.jpg",
+        video: "/videos/parth-school-junior.mp4",
+        caption: "01 / Parth School early learning & student activity reel",
+      },
+      {
+        image: "/posters/parth-campus-01.jpg",
+        video: "/videos/parth-campus-01.mp4",
+        caption: "02 / Parth School interactive classroom & campus energy reel",
+      },
+      {
+        image: "/posters/parth-campus-04.jpg",
+        video: "/videos/parth-campus-04.mp4",
+        caption: "03 / Parth School festive celebration & campus culture reel",
+      },
+    ],
+  },
+  {
+    id: "jp-kalaravkar",
+    slug: "jp-kalaravkar",
+    title: "JP KALARAVKAR",
+    category: "ENTERTAINMENT",
+    categories: ["ENTERTAINMENT"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "MUSIC"],
+    image: "/posters/jp-kalaravkar.jpg",
+    video: "/videos/jp-kalaravkar.mp4",
+    year: "2026",
+    clientType: "Music Artist & Live Performer",
+    summary:
+      "Moody vocal performance films, music release promos, and artist branding visuals produced for JP Kalaravkar.",
+    challenge:
+      "Music releases need immediate emotional atmosphere in the first two seconds to turn passive scrollers into listeners.",
+    approach:
+      "We lit intimate studio vocal takes in warm tungsten contrast paired with custom Gujarati release typography and tight audio-locked cuts.",
+    deliverables: [
+      "Music release & vocal performance reels",
+      "Artist visual identity & title cards",
+      "Launch promo social assets",
+    ],
+    metrics: [
+      { label: "RELEASE VIEWS", value: "780K+" },
+      { label: "AUDIO SHARES", value: "4.2x" },
+      { label: "COMPLETION", value: "84%" },
+    ],
+    galleryCaption: "Artist vocal performance & music launch reels",
+    gallery: [
+      {
+        image: "/posters/jp-kalaravkar.jpg",
+        video: "/videos/jp-kalaravkar.mp4",
+        caption: "01 / Gopal Maro studio vocal performance & release promo reel",
+      },
+    ],
+  },
+  {
+    id: "sherwoods",
+    slug: "sherwoods",
+    title: "SHERWOODS",
+    category: "REAL ESTATE",
+    categories: ["REAL ESTATE"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "STRATEGY"],
+    image: "/posters/sherwoods.jpg",
+    video: "/videos/sherwoods.mp4",
+    year: "2026",
+    clientType: "Luxury Residential Towers",
+    summary:
+      "Aerial skyline cinematography, architectural arrival films, and premium buyer positioning crafted for Sherwoods.",
+    challenge:
+      "Showcasing architectural scale, sky-deck amenities, and serene green surroundings with restraint that appeals to luxury homebuyers.",
+    approach:
+      "Sweeping golden-hour drone reveals and ground-level architectural portal shots edited with poised pacing and clean typographic hierarchy.",
+    deliverables: [
+      "Aerial architectural & elevation films",
+      "Luxury lifestyle & amenity walkthrough reels",
+      "Project launch social strategy",
+    ],
+    metrics: [
+      { label: "PROJECT VIEWS", value: "860K+" },
+      { label: "SITE VISITS", value: "+150%" },
+      { label: "SAVE RATE", value: "3.8x" },
+    ],
+    galleryCaption: "Sherwoods luxury elevation & aerial skyline film",
+    gallery: [
+      {
+        image: "/posters/sherwoods.jpg",
+        video: "/videos/sherwoods.mp4",
+        caption: "01 / Sherwoods Opulent aerial skyline & facade showcase reel",
+      },
+    ],
+  },
+  {
+    id: "jagat-guruji",
+    slug: "jagat-guruji",
+    title: "JAGAT GURUJI",
+    category: "PERSONAL BRANDING",
+    categories: ["PERSONAL BRANDING"],
+    featuredOnHome: false,
+    tags: ["PERSONAL BRANDING", "SHOOTS", "REELS"],
+    image: "/posters/jagat-guruji.jpg",
+    video: "/videos/jagat-guruji.mp4",
+    year: "2026",
+    clientType: "Thought Leadership & Personal Brand",
+    summary:
+      "Authoritative direct-to-camera storytelling, conversational insight reels, and cohesive personal identity built for Jagat Guruji.",
+    challenge:
+      "Building long-term personal brand recall requires authentic delivery, clean studio audio, and visual consistency across every episode.",
+    approach:
+      "We designed a repeatable shoot-and-edit format pairing sharp lighting and crisp subtitles with high-retention narrative hooks.",
+    deliverables: [
+      "Founder & thought-leader reel series",
+      "Content ideation & scripting sprints",
+      "Personal brand visual & caption system",
+    ],
+    metrics: [
+      { label: "EPISODE REELS", value: "30+" },
+      { label: "ORGANIC VIEWS", value: "1.5M+" },
+      { label: "SHARE RATE", value: "4.4x" },
+    ],
+    galleryCaption: "Thought leadership & personal brand video series",
+    gallery: [
+      {
+        image: "/posters/jagat-guruji.jpg",
+        video: "/videos/jagat-guruji.mp4",
+        caption: "01 / Signature direct-to-camera insight & storytelling reel",
+      },
+    ],
+  },
+  {
+    id: "krishna-patel-interiors",
+    slug: "krishna-patel-interiors",
+    title: "KRISHNA PATEL INTERIORS",
+    category: "PERSONAL BRANDING",
+    categories: ["PERSONAL BRANDING"],
+    featuredOnHome: false,
+    tags: ["PERSONAL BRANDING", "INTERIORS", "REELS"],
+    image: "/posters/krishna-patel-interiors.jpg",
+    video: "/videos/krishna-patel-interiors.mp4",
+    year: "2026",
+    clientType: "Interior Designer & Studio Founder",
+    summary:
+      "On-site interior walkthroughs, material detailing stories, and founder-led design explainers for Krishna Patel Interiors.",
+    challenge:
+      "Homeowners hire interior designers they trust personally. The feed needed both spatial beauty and the founder's design voice.",
+    approach:
+      "We filmed natural-light site reveals and tactile material close-ups guided directly by Krishna Patel on camera.",
+    deliverables: [
+      "Founder-led site walkthrough reels",
+      "Material & spatial detail cinematography",
+      "Personal brand positioning & social grid",
+    ],
+    metrics: [
+      { label: "DESIGN REELS", value: "22+" },
+      { label: "CLIENT LEADS", value: "3.1x" },
+      { label: "AVG. WATCH TIME", value: "83%" },
+    ],
+    galleryCaption: "Founder-led interior design walkthroughs & studio reels",
+    gallery: [
+      {
+        image: "/posters/krishna-patel-interiors.jpg",
+        video: "/videos/krishna-patel-interiors.mp4",
+        caption: "01 / Interior site walkthrough & founder design perspective reel",
+      },
+    ],
+  },
+  {
+    id: "uneven",
+    slug: "uneven",
+    title: "UNEVEN",
+    category: "CONSTRUCTION & ENGINEERING",
+    categories: ["CONSTRUCTION & ENGINEERING"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "DOCUMENTATION"],
+    image: "/posters/uneven.jpg",
+    video: "/videos/uneven.mp4",
+    year: "2026",
+    clientType: "Architectural Surfaces & Infrastructure Craft",
+    summary:
+      "Tactile material documentation, industrial precision films, and architectural surface storytelling produced for Uneven.",
+    challenge:
+      "Turning technical infrastructure and architectural materials into visually arresting short-form films for architects and developers.",
+    approach:
+      "Close-focus texture framing, on-site installation captures, and disciplined editorial pacing that highlight build quality.",
+    deliverables: [
+      "On-site material & build documentation reels",
+      "Product & surface texture cinematography",
+      "B2B & architect-focused social presence",
+    ],
+    metrics: [
+      { label: "BUILD FILMS", value: "20+" },
+      { label: "ARCHITECT REACH", value: "490K+" },
+      { label: "SAVE LIFT", value: "3.5x" },
+    ],
+    galleryCaption: "On-site architectural surface & engineering reels",
+    gallery: [
+      {
+        image: "/posters/uneven.jpg",
+        video: "/videos/uneven.mp4",
+        caption: "01 / Uneven architectural material & site execution reel",
+      },
+    ],
+  },
+  {
+    id: "aesthetique-clinic",
+    slug: "aesthetique-clinic",
+    title: "AESTHETIQUE CLINIC",
+    category: "HEALTHCARE",
+    categories: ["HEALTHCARE", "PERSONAL BRANDING"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "HEALTHCARE"],
+    image: "/posters/aesthetique-clinic.jpg",
+    video: "/videos/aesthetique-clinic.mp4",
+    year: "2026",
+    clientType: "Plastic & Cosmetic Surgery Specialist — Dr. Sandeep Sharma",
+    summary:
+      "Clear doctor FAQ reels, patient-trust medical explainers, and specialist brand films featuring Dr. Sandeep Sharma at Aesthetique.",
+    challenge:
+      "Cosmetic and plastic surgery patients have dozens of unanswered questions and anxieties before booking a consultation.",
+    approach:
+      "We filmed calm, authoritative doctor Q&A episodes addressing real patient questions with crisp captions and reassuring clinical clarity.",
+    deliverables: [
+      "Specialist doctor FAQ & myth-busting reels",
+      "Clinic & outdoor brand visibility films",
+      "Patient-education social strategy",
+    ],
+    metrics: [
+      { label: "MEDICAL REELS", value: "32+" },
+      { label: "CONSULT INQUIRIES", value: "+180%" },
+      { label: "PATIENT VIEWS", value: "1.1M+" },
+    ],
+    galleryCaption: "Aesthetique Clinic & Dr. Sandeep Sharma specialist reels",
+    gallery: [
+      {
+        image: "/posters/aesthetique-clinic.jpg",
+        video: "/videos/aesthetique-clinic.mp4",
+        caption: "01 / Hair transplantation patient FAQ with Dr. Sandeep Sharma",
+      },
+      {
+        image: "/posters/aesthetique-facial.jpg",
+        video: "/videos/aesthetique-facial.mp4",
+        caption: "02 / Facial rejuvenation specialist explainer reel",
+      },
+      {
+        image: "/posters/aesthetique-brand.jpg",
+        video: "/videos/aesthetique-brand.mp4",
+        caption: "03 / Aesthetique Plastic & Cosmetic Surgery brand showcase reel",
+      },
+    ],
+  },
+  {
+    id: "studio-editorial-bts",
+    slug: "studio-editorial-bts",
+    title: "STUDIO EDITORIAL",
+    category: "FASHION & LIFESTYLE",
+    categories: ["FASHION & LIFESTYLE"],
+    featuredOnHome: false,
+    tags: ["SHOOTS", "REELS", "DIRECTION"],
+    image: "/posters/fashion-bts.jpg",
+    video: "/videos/fashion-bts.mp4",
+    year: "2026",
+    clientType: "Fashion & Lifestyle Production Crew",
+    summary:
+      "Behind-the-scenes lighting setups, location fashion choreography, and editorial campaign direction by the Digibird shoot crew.",
+    challenge:
+      "Giving fashion and lifestyle labels high-contrast editorial lookbooks with nimble on-location lighting and motion.",
+    approach:
+      "From raw architectural locations to studio strobes and softboxes, our crew plans, lights, directs, and grades cohesive campaign drops.",
+    deliverables: [
+      "Editorial fashion & lifestyle shoot production",
+      "Behind-the-scenes campaign teasers",
+      "Lookbook reels & colour grading",
+    ],
+    metrics: [
+      { label: "FASHION SHOOTS", value: "45+" },
+      { label: "TURNAROUND", value: "5 DAYS" },
+      { label: "REEL VIEWS", value: "950K+" },
+    ],
+    galleryCaption: "On-location fashion lighting & editorial shoot direction",
+    gallery: [
+      {
+        image: "/posters/fashion-bts.jpg",
+        video: "/videos/fashion-bts.mp4",
+        caption: "01 / Monochrome on-location lighting & fashion BTS reel",
+      },
+    ],
+  },
 ];
 
 export const FEATURED_PROJECTS: ProjectItem[] = RAW_FEATURED_PROJECTS.map(
@@ -569,6 +1008,10 @@ export const FEATURED_PROJECTS: ProjectItem[] = RAW_FEATURED_PROJECTS.map(
       video: frame.video ? mediaUrl(frame.video) : undefined,
     })),
   })
+);
+
+export const HOME_FEATURED_PROJECTS: ProjectItem[] = FEATURED_PROJECTS.filter(
+  (project) => project.featuredOnHome !== false
 );
 
 export const WHAT_WE_DO = {
@@ -726,7 +1169,7 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/parth-campus-04.jpg",
       },
     ],
-    featuredProjectSlug: "vadodara-marathon",
+    featuredProjectSlug: "parth-school",
   },
   {
     index: "05",
@@ -828,7 +1271,7 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/dr-sandeep-sharma.jpg",
       },
     ],
-    featuredProjectSlug: "stogus-coffee",
+    featuredProjectSlug: "jagat-guruji",
   },
   {
     index: "08",
@@ -885,7 +1328,7 @@ const RAW_FIELDS_LIST: FieldItem[] = [
         poster: "/posters/aesthetique-brand.jpg",
       },
     ],
-    featuredProjectSlug: "basalt-paradise",
+    featuredProjectSlug: "aesthetique-clinic",
   },
   {
     index: "10",

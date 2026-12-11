@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
-import { FEATURED_PROJECTS, type ProjectItem } from "@/data/digibird";
+import {
+  HOME_FEATURED_PROJECTS as FEATURED_PROJECTS,
+  type ProjectItem,
+} from "@/data/digibird";
 import StageWebGLCanvas, {
   type StageTransitionMode,
 } from "@/components/ui/StageWebGLCanvas";
