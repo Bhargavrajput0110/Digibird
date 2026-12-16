@@ -106,61 +106,71 @@ export default function HeroShaderCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
-  const [isPortrait, setIsPortrait] = useState(false);
-  const [overrideVideoSrc, setOverrideVideoSrc] = useState<string | null>(null);
-
-  const activeImageSrc =
-    isPortrait && portraitImageSrc ? portraitImageSrc : imageSrc;
-  const expectedVideoSrc =
-    isPortrait && portraitVideoSrc ? portraitVideoSrc : videoSrc;
+  const [orientation, setOrientation] = useState<
+    "unknown" | "portrait" | "landscape"
+  >("unknown");
 
   useEffect(() => {
     const mq = window.matchMedia(PORTRAIT_MEDIA_QUERY);
-    setIsPortrait(mq.matches);
+    setOrientation(mq.matches ? "portrait" : "landscape");
 
     const handleChange = (e: MediaQueryListEvent) => {
-      setIsPortrait(e.matches);
-      if (portraitVideoSrc && videoSrc) {
-        setOverrideVideoSrc(e.matches ? portraitVideoSrc : videoSrc);
-      }
+      setOrientation(e.matches ? "portrait" : "landscape");
     };
 
     mq.addEventListener("change", handleChange);
     return () => mq.removeEventListener("change", handleChange);
-  }, [portraitVideoSrc, videoSrc]);
+  }, []);
+
+  const isPortrait = orientation === "portrait";
+  const activeImageSrc =
+    isPortrait && portraitImageSrc ? portraitImageSrc : imageSrc;
+  const activeVideoSrc =
+    orientation === "unknown" && portraitVideoSrc
+      ? undefined
+      : isPortrait && portraitVideoSrc
+        ? portraitVideoSrc
+        : videoSrc;
 
   useEffect(() => {
-    if (!videoSrc || fallbackMode) return;
+    if (!activeVideoSrc || fallbackMode) return;
     const video = videoRef.current;
     if (!video) return;
 
+    // Imperatively set muted/playsinline attributes + properties before play()
+    // so Safari & Chrome never reject initial autoplay after React hydration
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
 
     let visible = true;
+    let retryTimer: number | null = null;
+
     const ensurePlay = () => {
-      if (document.hidden || !visible || !video.paused) return;
+      if (document.hidden || !visible) return;
+      if (!video.paused && !video.ended && video.readyState >= 2) return;
+      video.muted = true;
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
+        playPromise.catch(() => {
+          // Retry briefly once data buffers if browser deferred early play()
+          if (retryTimer === null) {
+            retryTimer = window.setTimeout(() => {
+              retryTimer = null;
+              if (!document.hidden && visible && video.paused) {
+                video.muted = true;
+                video.play().catch(() => {});
+              }
+            }, 350);
+          }
+        });
       }
     };
 
-    const verifyMatchedSource = () => {
-      if (!portraitVideoSrc || !videoSrc || overrideVideoSrc) return;
-      const target = window.matchMedia(PORTRAIT_MEDIA_QUERY).matches
-        ? portraitVideoSrc
-        : videoSrc;
-      if (video.currentSrc && video.currentSrc !== target) {
-        setOverrideVideoSrc(target);
-      }
-    };
-
-    const onReady = () => {
-      verifyMatchedSource();
-      ensurePlay();
-    };
+    const onReady = () => ensurePlay();
     const onEnded = () => {
       video.currentTime = 0;
       ensurePlay();
@@ -172,9 +182,13 @@ export default function HeroShaderCanvas({
         ensurePlay();
       }
     };
+    const onFirstGesture = () => {
+      ensurePlay();
+    };
 
     const io = new IntersectionObserver(
       ([entry]) => {
+        if (entry.boundingClientRect.height === 0) return;
         visible = entry.isIntersecting;
         if (visible) {
           ensurePlay();
@@ -182,30 +196,40 @@ export default function HeroShaderCanvas({
           video.pause();
         }
       },
-      { threshold: 0.01, rootMargin: "80px 0px" }
+      { threshold: 0.01, rootMargin: "120px 0px" }
     );
 
     io.observe(video);
     video.addEventListener("loadedmetadata", onReady);
     video.addEventListener("loadeddata", onReady);
     video.addEventListener("canplay", onReady);
+    video.addEventListener("canplaythrough", onReady);
     video.addEventListener("ended", onEnded);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("touchstart", onFirstGesture, {
+      passive: true,
+      once: true,
+    });
+    window.addEventListener("pointerdown", onFirstGesture, {
+      passive: true,
+      once: true,
+    });
 
-    if (overrideVideoSrc) {
-      video.load();
-    }
     ensurePlay();
 
     return () => {
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
       io.disconnect();
       video.removeEventListener("loadedmetadata", onReady);
       video.removeEventListener("loadeddata", onReady);
       video.removeEventListener("canplay", onReady);
+      video.removeEventListener("canplaythrough", onReady);
       video.removeEventListener("ended", onEnded);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("touchstart", onFirstGesture);
+      window.removeEventListener("pointerdown", onFirstGesture);
     };
-  }, [videoSrc, portraitVideoSrc, overrideVideoSrc, fallbackMode]);
+  }, [activeVideoSrc, fallbackMode]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -379,13 +403,29 @@ export default function HeroShaderCanvas({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [activeImageSrc, expectedVideoSrc]);
+  }, [activeImageSrc, activeVideoSrc]);
 
   if (videoSrc && !fallbackMode) {
+    if (!activeVideoSrc) {
+      return (
+        <picture className="block h-full w-full">
+          {portraitImageSrc && (
+            <source srcSet={portraitImageSrc} media={PORTRAIT_MEDIA_QUERY} />
+          )}
+          <img
+            src={imageSrc}
+            alt={alt}
+            className="h-full w-full object-cover opacity-85"
+          />
+        </picture>
+      );
+    }
+
     return (
       <video
+        key={activeVideoSrc}
         ref={videoRef}
-        src={overrideVideoSrc ?? (!portraitVideoSrc ? videoSrc : undefined)}
+        src={activeVideoSrc}
         poster={activeImageSrc}
         preload="auto"
         autoPlay
@@ -395,18 +435,7 @@ export default function HeroShaderCanvas({
         disablePictureInPicture
         disableRemotePlayback
         className="h-full w-full transform-gpu object-cover opacity-85"
-      >
-        {!overrideVideoSrc && portraitVideoSrc && (
-          <>
-            <source
-              src={portraitVideoSrc}
-              media={PORTRAIT_MEDIA_QUERY}
-              type="video/mp4"
-            />
-            <source src={videoSrc} type="video/mp4" />
-          </>
-        )}
-      </video>
+      />
     );
   }
 
