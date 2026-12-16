@@ -76,7 +76,6 @@ function LogoTile({
 }) {
   return (
     <div
-      title={`${logo.name} — ${logo.sector}`}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") onMouseHoverChange(true);
       }}
@@ -87,7 +86,7 @@ function LogoTile({
       onPointerDown={(e) => {
         if (e.pointerType !== "mouse") onMouseHoverChange(false);
       }}
-      className={`relative mx-2 flex h-[76px] w-[228px] shrink-0 items-center justify-center rounded-[12px] px-2 py-1 text-[#464645]/80 transition-all duration-300 md:mx-2.5 md:h-[84px] md:w-[252px] ${
+      className={`relative mx-2 flex h-[76px] w-[228px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] p-0 transition-all duration-300 md:mx-2.5 md:h-[84px] md:w-[252px] ${
         isHovered ? "bg-[#E9E2D9]" : "bg-[#E9E2D9]/35"
       }`}
     >
@@ -98,17 +97,10 @@ function LogoTile({
         height={logo.height}
         loading="lazy"
         decoding="async"
-        className={`h-full w-full object-contain mix-blend-multiply transition-all duration-300 ${
-          isHovered ? "scale-[1.03] opacity-100" : "opacity-85"
+        className={`h-full w-full object-cover mix-blend-multiply transition-all duration-300 ${
+          isHovered ? "scale-[1.04] opacity-100" : "opacity-85"
         }`}
       />
-      <span
-        className={`pointer-events-none type-mono-small absolute inset-x-3 bottom-1 truncate text-center text-[9px] tracking-[0.12em] transition-opacity duration-300 ${
-          isHovered ? "opacity-75 text-[#464645]" : "opacity-0"
-        }`}
-      >
-        {logo.name.toUpperCase()}
-      </span>
     </div>
   );
 }
